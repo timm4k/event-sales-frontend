@@ -1,0 +1,84 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+a {
+  color: inherit;
+}
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.container {
+  width: min(calc(100% - 2rem), 76rem);
+  margin-inline: auto;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 2;
+  padding: 0.75rem;
+  background: var(--card);
+  transform: translateY(-150%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.02;
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: clamp(2.65rem, 7vw, 6.1rem);
+  font-weight: 850;
+}
+h2 {
+  font-size: clamp(1.65rem, 4vw, 3.25rem);
+  font-weight: 800;
+}
+
+.event-section {
+  padding-block: clamp(2.25rem, 5vw, 4rem);
+}
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+
+.empty-state,
+.route-page {
+  padding: clamp(1.25rem, 5vw, 3rem);
+  border-radius: var(--radius);
+  background: var(--lavender);
+}
+.route-page {
+  margin-block: 2rem;
+}
+.route-page h1 {
+  margin-bottom: 1rem;
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

@@ -1,0 +1,32 @@
+#root {
+  isolation: isolate;
+}
+
+.gnomon-background {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 24% 18%,
+    #41276c,
+    #1b0f30 58%,
+    #100819
+  );
+}
+
+.gnomon-background canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gnomon-background::after {
+  position: absolute;
+  inset: 0;
+  background: rgb(12 5 24 / 57%);
+  content: "";
+}
+
+:root[data-theme="light"] .gnomon-background::after {
+  background: rgb(250 244 255 / 88%);
+}

@@ -1,0 +1,31 @@
+.primary-link,
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.primary-link {
+  justify-content: space-between;
+  padding: 0.75rem 1.1rem;
+  border-radius: 0.65rem;
+  color: var(--ink);
+  background: var(--yellow);
+  text-decoration: none;
+}
+
+.primary-link:hover {
+  background: var(--on-accent);
+}
+.text-link {
+  color: var(--accent);
+  text-underline-offset: 0.25em;
+}
+.text-link:hover {
+  color: var(--ink);
+}
+.primary-link {
+  color: #211337;
+}

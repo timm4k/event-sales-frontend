@@ -1,0 +1,119 @@
+.detail-cover {
+  position: relative;
+  overflow: hidden;
+}
+
+.event-detail {
+  padding-block: 1rem clamp(2.25rem, 5vw, 4rem);
+}
+.back-link {
+  margin-bottom: 0.55rem;
+}
+.detail-cover {
+  height: clamp(12rem, 35vw, 26rem);
+  border-radius: var(--radius);
+}
+.detail-content {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: clamp(1.25rem, 4vw, 3rem);
+  margin-top: 1.5rem;
+}
+.detail-description h1 {
+  max-width: 18ch;
+  margin-block: 0.65rem 1.5rem;
+  font-size: clamp(2.35rem, 5.65vw, 5rem);
+}
+.detail-description h2 {
+  margin-bottom: 0.55rem;
+  font-size: 1.5rem;
+}
+.detail-description p {
+  max-width: 65ch;
+  color: var(--muted);
+}
+
+.event-facts {
+  align-self: start;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.event-facts dl,
+.event-facts dd {
+  margin: 0;
+}
+.event-facts dl > div + div {
+  margin-top: 0.8rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
+}
+.event-facts dt {
+  margin-bottom: 0.2rem;
+  color: var(--muted);
+  font-size: 0.83rem;
+  font-weight: 750;
+}
+.event-facts dd {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.event-facts ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 35rem) {
+  .detail-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ticket-visual {
+  position: absolute;
+  inset: 4% 1% 5% auto;
+  width: 48%;
+  pointer-events: none;
+}
+
+.ticket-fallback {
+  position: absolute;
+  inset: 29% 14%;
+  border-radius: 1.1rem;
+  background: radial-gradient(ellipse, rgb(166 110 255 / 73%), transparent 70%);
+  filter: blur(22px);
+  transform: rotate(-15deg);
+}
+
+.detail-cover .ticket-visual {
+  inset-block: 0;
+}
+.detail-cover .ticket-visual::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: radial-gradient(ellipse, rgb(34 17 62 / 55%), transparent 72%);
+}
+
+@media (max-width: 50rem) {
+  .ticket-visual {
+    width: 58%;
+    opacity: 0.75;
+  }
+}
+
+@media (max-width: 35rem) {
+  .detail-cover .ticket-visual {
+    width: 60%;
+  }
+}
+
+.event-facts {
+  box-shadow: 0 18px 40px -27px var(--accent);
+}
+.detail-cover {
+  box-shadow: 0 19px 36px -22px var(--accent);
+}

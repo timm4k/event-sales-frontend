@@ -1,0 +1,59 @@
+.event-artwork {
+  --poster-start: #e48dff;
+  --poster-end: #5133c0;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse at 18% 12%,
+      rgb(255 255 255 / 75%),
+      transparent 38%
+    ),
+    radial-gradient(ellipse at 86% 99%, #201045, transparent 50%),
+    linear-gradient(135deg, var(--poster-start), var(--poster-end));
+}
+
+.event-artwork[data-category="Technology"],
+.event-artwork[data-category="Gaming"] {
+  --poster-start: #78c9ff;
+  --poster-end: #4231ca;
+}
+
+.event-artwork[data-category="Culture"],
+.event-artwork[data-category="Art"] {
+  --poster-start: #ffb5ec;
+  --poster-end: #9443d7;
+}
+
+.event-artwork[data-category="Business"],
+.event-artwork[data-category="Food"],
+.event-artwork[data-category="Sports"] {
+  --poster-start: #f6f987;
+  --poster-end: #ad43d1;
+}
+
+.event-artwork::before {
+  position: absolute;
+  content: "";
+  width: 75%;
+  aspect-ratio: 1;
+  top: -30%;
+  right: -4%;
+  transform: rotate(-27deg);
+  border-radius: 38% 62% 56% 44%;
+  background: repeating-radial-gradient(
+    ellipse at center,
+    transparent 0 8%,
+    rgb(255 255 255 / 45%) 8.3% 8.8%,
+    transparent 9.2% 15%
+  );
+}
+
+.event-artwork img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

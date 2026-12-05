@@ -1,0 +1,113 @@
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.9rem, 2vw, 1.4rem);
+}
+
+.event-card {
+  min-width: 0;
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.event-card-link {
+  display: block;
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: inherit;
+  overflow: hidden;
+  text-decoration: none;
+  transition:
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+
+.event-card-link:hover {
+  border-color: var(--accent);
+  box-shadow: 0 8px 22px rgb(53 26 78 / 13%);
+}
+
+.card-cover {
+  position: relative;
+  overflow: hidden;
+}
+.card-cover {
+  aspect-ratio: 16 / 10;
+}
+
+.category-tag {
+  display: inline-block;
+  width: fit-content;
+  padding: 0.28rem 0.65rem;
+  border-radius: 2rem;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.card-cover .category-tag {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+}
+
+.card-content {
+  position: relative;
+  padding: 1rem 3rem 1.2rem 1rem;
+}
+
+.card-content time {
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+
+.card-content h3 {
+  margin-block: 0.45rem;
+  font-size: clamp(1.18rem, 2.2vw, 1.65rem);
+}
+.card-content p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.card-arrow {
+  position: absolute;
+  right: 1.05rem;
+  bottom: 1.05rem;
+  color: var(--accent);
+  font-size: 1.35rem;
+}
+
+@media (max-width: 50rem) {
+  .event-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 35rem) {
+  .event-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .event-card-link {
+    transition: none;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .event-card-link {
+    transition:
+      box-shadow 160ms ease,
+      border-color 160ms ease,
+      transform 180ms ease;
+  }
+  .event-card-link:hover {
+    transform: perspective(900px) translateY(-4px) rotateX(3deg);
+  }
+}
+.category-tag {
+  color: #211337;
+}
