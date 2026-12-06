@@ -1,22 +1,11 @@
 import { Link } from "react-router";
 import { EventArc } from "../features/events/components/EventArc";
 import { TicketHero } from "../components/tickets/TicketHero";
-import { events } from "../features/events/data/events";
-
-const featuredTitles = [
-  "Summer Music Festival",
-  "Tech Conference 2026",
-  "Open Air Cinema",
-  "Art Exhibition Opening",
-  "Food & Wine Expo",
-];
-
-const featuredEvents = featuredTitles.flatMap((title) => {
-  const event = events.find((item) => item.title === title);
-  return event ? [event] : [];
-});
+import { events, upcomingEvents } from "../features/events/data/events";
 
 export function HomePage() {
+  const lineup = upcomingEvents(events, 5);
+
   return (
     <>
       <TicketHero />
@@ -25,12 +14,23 @@ export function HomePage() {
         aria-labelledby="discover-title"
       >
         <div className="container section-heading">
-          <h2 id="discover-title">Explore the lineup</h2>
+          <h2
+            id="discover-title"
+            className="display-heading display-heading--page"
+          >
+            Explore the lineup
+          </h2>
           <Link className="text-link" to="/events">
             All events <span aria-hidden="true">↗</span>
           </Link>
         </div>
-        <EventArc events={featuredEvents} />
+        {lineup.length ? (
+          <EventArc events={lineup} />
+        ) : (
+          <div className="container empty-state">
+            <p>No upcoming events yet.</p>
+          </div>
+        )}
       </section>
     </>
   );

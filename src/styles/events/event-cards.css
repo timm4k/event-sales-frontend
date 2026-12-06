@@ -30,8 +30,6 @@
 .card-cover {
   position: relative;
   overflow: hidden;
-}
-.card-cover {
   aspect-ratio: 16 / 10;
 }
 
@@ -41,7 +39,7 @@
   padding: 0.28rem 0.65rem;
   border-radius: 2rem;
   background: var(--yellow);
-  color: var(--ink);
+  color: var(--action-ink);
   font-size: 0.78rem;
   font-weight: 750;
 }
@@ -107,7 +105,4 @@
   .event-card-link:hover {
     transform: perspective(900px) translateY(-4px) rotateX(3deg);
   }
-}
-.category-tag {
-  color: #211337;
 }

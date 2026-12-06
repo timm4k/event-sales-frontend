@@ -2,54 +2,9 @@
   padding-block: clamp(2.25rem, 5vw, 4rem);
 }
 
-.chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0.35rem 0.85rem;
-  border: 1px solid var(--line);
-  border-radius: 2rem;
-  background: var(--card);
-  font-size: 0.9rem;
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.chip:hover {
-  border-color: var(--accent);
-  background: var(--lavender);
-}
-
-.catalog-heading::after {
-  position: absolute;
-  z-index: -1;
-  inset: -100% -12% -100% 43%;
-  content: "";
-  transform: rotate(-19deg);
-  background: repeating-radial-gradient(
-    ellipse at center,
-    transparent 0 11%,
-    rgb(115 65 195 / 17%) 11.2% 11.6%,
-    transparent 12% 17%
-  );
-}
-
 .catalog > h1 {
   font-size: clamp(2.65rem, 6vw, 5rem);
 }
-.catalog-categories {
-  gap: 0.5rem;
-  margin-block: 1.2rem 1.55rem;
-}
-.catalog-categories .chip {
-  padding-inline: 1rem;
-}
-.catalog-categories .chip[aria-current="page"] {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--lavender);
-}
-
 .catalog-main {
   width: calc(100% - 2 * clamp(1rem, 3.25vw, 4rem));
   margin-inline: auto;

@@ -1,3 +1,4 @@
+import { isUpcoming } from "./eventDates";
 import eventRecords from "./events.mock.json";
 
 export type Event = {
@@ -15,23 +16,25 @@ export const categories = Array.from(
   new Set(events.map((event) => event.category)),
 );
 
-const eventDate = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "long",
-  timeZone: "Europe/Kyiv",
-});
-
-const eventTime = new Intl.DateTimeFormat("en-GB", {
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Europe/Kyiv",
-});
-
-export function formatEventDate(beginAt: string) {
-  const date = new Date(beginAt);
-  return `${eventDate.format(date)} · ${eventTime.format(date)}`;
-}
-
 export function eventPath(id: string) {
   return `/events/${encodeURIComponent(id)}`;
+}
+
+export function upcomingEvents(items: readonly Event[], limit: number) {
+  return eventsByStart(items, false).slice(0, limit);
+}
+
+export function expiredEvents(items: readonly Event[]) {
+  return eventsByStart(items, true);
+}
+
+function eventsByStart(items: readonly Event[], expired: boolean) {
+  const now = Date.now();
+  const direction = expired ? -1 : 1;
+
+  return items
+    .map((event) => ({ event, timestamp: Date.parse(event.beginAt) }))
+    .filter(({ timestamp }) => expired ? timestamp < now : isUpcoming(timestamp, now))
+    .sort((left, right) => direction * (left.timestamp - right.timestamp))
+    .map(({ event }) => event);
 }

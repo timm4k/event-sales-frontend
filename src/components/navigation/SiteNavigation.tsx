@@ -1,24 +1,33 @@
+import { useContext } from "react";
 import { Link, NavLink, useSearchParams } from "react-router";
+import { authSearchParams } from "../../features/auth/authLocation";
+import { AuthenticatedContext } from "../../features/auth/AuthSessionContext";
 import { ThemeToggle } from "./ThemeToggle";
+import { Wordmark } from "./Wordmark";
 
 export function NavigationLinks({
   themeFirst = false,
 }: {
   themeFirst?: boolean;
 }) {
+  const isAuthenticated = useContext(AuthenticatedContext);
   const [params] = useSearchParams();
-  const authSearch = (mode: "login" | "register") => {
-    const next = new URLSearchParams(params);
-    next.set("auth", mode);
-    return "?" + next.toString();
-  };
 
   return (
     <nav aria-label="Main navigation">
       {themeFirst && <ThemeToggle />}
       <NavLink to="/events">Events</NavLink>
-      <Link to={authSearch("login")}>Log in</Link>
-      <Link to={authSearch("register")}>Sign up</Link>
+      <Link to={{ search: authSearchParams(params, "login").toString() }}>
+        Log in
+      </Link>
+      {!isAuthenticated && (
+        <Link
+          className="nav-signup"
+          to={{ search: authSearchParams(params, "register").toString() }}
+        >
+          Sign up
+        </Link>
+      )}
       {!themeFirst && <ThemeToggle />}
     </nav>
   );
@@ -27,9 +36,7 @@ export function NavigationLinks({
 export function SiteNavigation() {
   return (
     <header className="site-header header-content">
-      <Link className="wordmark" to="/">
-        Tiqora
-      </Link>
+      <Wordmark />
       <NavigationLinks />
     </header>
   );

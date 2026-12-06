@@ -1,8 +1,14 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { CatalogDock, type DockPanel } from "../features/events/components/CatalogDock";
+import { CatalogIcon } from "../features/events/components/CatalogIcon";
+import { CatalogDock } from "../features/events/components/CatalogDock";
 import { EventCard } from "../features/events/components/EventCard";
-import { categories, events } from "../features/events/data/events";
+import { isUpcoming } from "../features/events/data/eventDates";
+import {
+  categories,
+  events,
+  expiredEvents,
+} from "../features/events/data/events";
 
 const favoritesKey = "tiqora.favoriteEvents";
 
@@ -19,22 +25,47 @@ function loadFavorites(): string[] {
   }
 }
 
-export function EventsPage() {
+export function EventsPage({ expiredOnly = false }: { expiredOnly?: boolean }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [favorites, setFavorites] = useState(loadFavorites);
-  const [panel, setPanel] = useState<DockPanel | null>(null);
   const category = searchParams.get("category") ?? "";
   const query = searchParams.get("q") ?? "";
-  const favoritesOnly = searchParams.has("favorites");
+  const favoritesOnly = !expiredOnly && searchParams.has("favorites");
+  const now = Date.now();
+  const source = expiredOnly ? expiredEvents(events) : events;
   const term = query.trim().toLocaleLowerCase("en-GB");
-  const matchingEvents = events.filter(
+  const matchingEvents = source.filter(
     (event) =>
+      (expiredOnly ||
+        favoritesOnly ||
+        isUpcoming(Date.parse(event.beginAt), now)) &&
       (!category || event.category === category) &&
       (!favoritesOnly || favorites.includes(event.id)) &&
       `${event.title} ${event.location} ${event.description} ${event.category}`
         .toLocaleLowerCase("en-GB")
         .includes(term),
   );
+
+  const title = expiredOnly
+    ? "Expired events"
+    : favoritesOnly
+      ? "Favorites"
+      : "Explore events";
+  const emptyMessage =
+    favoritesOnly && !favorites.length
+      ? "No saved events yet"
+      : expiredOnly && !source.length
+        ? "No expired events yet"
+        : "No events found";
+  const showBrowseLink =
+    (expiredOnly && !source.length) || (favoritesOnly && !favorites.length);
+  const emptyLink = showBrowseLink
+    ? "/events"
+    : expiredOnly
+      ? "/events/expired"
+      : favoritesOnly
+        ? "/events?favorites=1"
+        : "/events";
 
   function filterParams(key: string, value: string) {
     const next = new URLSearchParams(searchParams);
@@ -52,51 +83,50 @@ export function EventsPage() {
   }
 
   return (
-    <section className="catalog">
-      <h1>Explore events</h1>
+    <section className="catalog catalog-browser">
+      <h1 className="display-heading display-heading--page">{title}</h1>
       <div className="catalog-toolbar">
-        <input
-          className="catalog-search"
-          type="search"
-          aria-label="Search events"
-          placeholder="Search events or cities"
-          value={query}
-          onChange={(event) =>
-            setSearchParams(filterParams("q", event.target.value), {
-              replace: true,
-            })
-          }
-        />
-        <select
-          className="catalog-category depth-filter"
-          aria-label="Event category"
-          value={category}
-          onChange={(event) =>
-            setSearchParams(filterParams("category", event.target.value))
-          }
-        >
-          <option value="">All categories</option>
-          {category && !categories.includes(category) && (
-            <option value={category}>{category}</option>
-          )}
-          {categories.map((item) => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
-        <CatalogDock
-          favoritesOnly={favoritesOnly}
-          panel={panel}
-          onFavorites={() => {
-            setPanel(null);
-            setSearchParams(
-              filterParams("favorites", favoritesOnly ? "" : "1"),
-            );
-          }}
-          onPanel={(next) => setPanel(panel === next ? null : next)}
-        />
+        <div className="catalog-filters">
+          <div className="catalog-search-field">
+            <CatalogIcon name="search" />
+            <input
+              className="catalog-search"
+              type="search"
+              aria-label="Search events"
+              placeholder="Search events or cities"
+              value={query}
+              onChange={(event) =>
+                setSearchParams(filterParams("q", event.target.value), {
+                  replace: true,
+                })
+              }
+            />
+          </div>
+          <select
+            className="catalog-category"
+            aria-label="Event category"
+            value={category}
+            onChange={(event) =>
+              setSearchParams(filterParams("category", event.target.value))
+            }
+          >
+            <option value="">All categories</option>
+            {category && !categories.includes(category) && (
+              <option value={category}>{category}</option>
+            )}
+            {categories.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </div>
+        <CatalogDock />
       </div>
+      <p className="catalog-results" role="status">
+        {matchingEvents.length}{" "}
+        {matchingEvents.length === 1 ? "event" : "events"}
+      </p>
       {matchingEvents.length > 0 ? (
         <div className="event-grid">
           {matchingEvents.map((event) => (
@@ -110,13 +140,9 @@ export function EventsPage() {
         </div>
       ) : (
         <div className="empty-state">
-          <h2>
-            {favoritesOnly && !favorites.length
-              ? "No saved events yet"
-              : "No events found"}
-          </h2>
-          <Link className="text-link" to="/events">
-            Clear filters
+          <h2 className="display-heading">{emptyMessage}</h2>
+          <Link className="text-link" to={emptyLink}>
+            {showBrowseLink ? "Browse events" : "Clear filters"}
           </Link>
         </div>
       )}

@@ -1,0 +1,154 @@
+.event-card.event-card--ticket {
+  container-type: inline-size;
+  --ticket-notch: clamp(0.45rem, 0.85vw, 0.8rem);
+  position: relative;
+  border-radius: 0;
+  background: transparent;
+  filter: drop-shadow(0 3px 0 var(--line)) drop-shadow(0 5px 0 var(--line))
+    drop-shadow(0 12px 13px rgb(21 7 42 / 32%))
+    drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 20%, transparent));
+}
+
+.event-card--ticket .event-card-link {
+  display: grid;
+  --ticket-cover-height: 62.5cqi;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--ticket-cover-height) 1fr;
+  border: 0;
+  border-radius: 0;
+  background: var(--card);
+  mask:
+    radial-gradient(
+      circle at top left,
+      transparent var(--ticket-notch),
+      #000 calc(var(--ticket-notch) + 1px)
+    ),
+    radial-gradient(
+      circle at top right,
+      transparent var(--ticket-notch),
+      #000 calc(var(--ticket-notch) + 1px)
+    ),
+    radial-gradient(
+      circle at bottom left,
+      transparent var(--ticket-notch),
+      #000 calc(var(--ticket-notch) + 1px)
+    ),
+    radial-gradient(
+      circle at bottom right,
+      transparent var(--ticket-notch),
+      #000 calc(var(--ticket-notch) + 1px)
+    ),
+    radial-gradient(
+      circle at 0 var(--ticket-cover-height),
+      transparent var(--ticket-notch),
+      #000 calc(var(--ticket-notch) + 1px)
+    ),
+    radial-gradient(
+      circle at 100% var(--ticket-cover-height),
+      transparent var(--ticket-notch),
+      #000 calc(var(--ticket-notch) + 1px)
+    );
+  mask-composite: intersect;
+}
+
+.event-arc .event-card--ticket .event-card-link {
+  --ticket-cover-height: 74cqi;
+  min-height: 116cqi;
+}
+
+.event-card--ticket:has(.event-card-link:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.event-card--ticket .event-card-link:hover {
+  transform: none;
+}
+
+.event-card--ticket .card-cover {
+  aspect-ratio: auto;
+}
+
+.event-card--ticket .card-cover::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(155deg, rgb(229 194 255 / 18%), transparent 37%);
+  box-shadow:
+    inset 0 2px rgb(255 238 255 / 38%),
+    inset 1px 0 rgb(245 217 255 / 25%);
+  content: "";
+}
+
+.event-card--ticket .event-artwork:has(img)::before {
+  content: none;
+}
+
+.event-card--ticket .card-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(0.85rem, 1.6vw, 1.55rem);
+  border-block-start: 1px dashed var(--line);
+  background:
+    var(--surface-grain),
+    radial-gradient(ellipse at 84% 0%, rgb(204 150 255 / 22%), transparent 65%),
+    var(--raised-background);
+  background-blend-mode: soft-light, normal, normal;
+  box-shadow: inset 0 -2px rgb(232 199 255 / 20%);
+  color: var(--raised-ink);
+  overflow-wrap: anywhere;
+}
+
+.event-ticket-meta,
+.event-ticket-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.55rem;
+}
+
+.event-ticket-meta {
+  font-size: 0.78rem;
+}
+
+.event-ticket-meta > span {
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.event-card--ticket .card-content h2 {
+  margin: 0.65rem 0;
+  font-size: clamp(1.45rem, 1.8vw, 2rem);
+}
+
+.event-ticket-footer {
+  flex-wrap: nowrap;
+  margin-top: auto;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+
+.event-card--ticket .card-arrow {
+  position: static;
+  line-height: 1;
+}
+
+.event-card--ticket .card-favorite {
+  inset: 0.7rem auto auto 0.7rem;
+  border-radius: 50%;
+  color: #fff4ff;
+  background: rgb(29 14 47 / 88%);
+}
+
+.event-card--ticket .card-favorite[aria-pressed="true"] {
+  color: #ffc2e1;
+}
+
+@media (max-width: 36rem) {
+  .event-card--ticket .card-content h2 {
+    font-size: 1.35rem;
+  }
+}

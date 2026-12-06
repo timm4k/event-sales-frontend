@@ -1,0 +1,76 @@
+.wordmark {
+  --wordmark-metal: #593080;
+  --wordmark-highlight: var(--on-scene);
+  --wordmark-edge: #41205a;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.08rem;
+  padding: 0.38rem 0.2rem 0.48rem;
+  color: var(--on-scene);
+  text-decoration: none;
+}
+
+:root[data-theme="dark"] .wordmark,
+.ticket-header .wordmark {
+  --wordmark-metal: #cf9bf5;
+  --wordmark-edge: #6b388a;
+  --wordmark-highlight: #fff0ff;
+  color: var(--wordmark-highlight);
+}
+
+:root[data-theme="light"] .site-header .wordmark {
+  --wordmark-metal: #c8a4ef;
+  --wordmark-edge: #654583;
+  --wordmark-highlight: #dbc6f5;
+}
+
+.wordmark-foil {
+  visibility: hidden;
+}
+
+.wordmark-name {
+  display: block;
+  padding-inline: 0.06em 0.12em;
+  font-size: clamp(2.7rem, 4.4vw, 4.4rem);
+  line-height: 0.94;
+}
+
+.ticket-header .wordmark-name {
+  font-size: clamp(2.55rem, 5.4vw, 6rem);
+}
+
+.wordmark-tagline {
+  font-size: clamp(0.66rem, 1.25vw, 0.85rem);
+  font-weight: 750;
+  letter-spacing: 0.045em;
+}
+
+@supports (background-clip: text) {
+  .wordmark-name {
+    color: transparent;
+    background:
+      var(--surface-grain),
+      radial-gradient(
+        ellipse at calc(52% + 42% * var(--foil-x, 0))
+          calc(36% + 34% * var(--foil-y, 0)),
+        #fff5ff 0,
+        #e0afff 20%,
+        transparent 59%
+      ),
+      linear-gradient(
+        158deg,
+        var(--wordmark-metal),
+        var(--wordmark-highlight) 88%
+      );
+    background-blend-mode: soft-light, normal, normal;
+    background-clip: text;
+    filter: drop-shadow(0 1px 0 var(--wordmark-edge))
+      drop-shadow(0 1px 0 var(--wordmark-edge))
+      drop-shadow(0 2px 0 var(--wordmark-edge))
+      drop-shadow(0 4px 6px rgb(24 8 43 / 40%));
+  }
+}

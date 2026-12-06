@@ -1,6 +1,9 @@
-.event-artwork {
+:is(.event-artwork, .event-poster-stock) {
   --poster-start: #e48dff;
   --poster-end: #5133c0;
+}
+
+.event-artwork {
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -20,15 +23,19 @@
   --poster-end: #4231ca;
 }
 
-.event-artwork[data-category="Culture"],
-.event-artwork[data-category="Art"] {
+:is(.event-artwork, .event-poster-stock):is(
+  [data-category="Culture"],
+  [data-category="Art"]
+) {
   --poster-start: #ffb5ec;
   --poster-end: #9443d7;
 }
 
-.event-artwork[data-category="Business"],
-.event-artwork[data-category="Food"],
-.event-artwork[data-category="Sports"] {
+:is(.event-artwork, .event-poster-stock):is(
+  [data-category="Business"],
+  [data-category="Food"],
+  [data-category="Sports"]
+) {
   --poster-start: #f6f987;
   --poster-end: #ad43d1;
 }
@@ -56,4 +63,30 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.event-poster-stock {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+
+  background:
+    var(--surface-grain),
+    radial-gradient(
+      ellipse at calc(52% + 38% * var(--foil-x, 0))
+        calc(42% + 32% * var(--foil-y, 0)),
+      rgb(219 161 255 / 55%),
+      transparent 63%
+    ),
+    linear-gradient(145deg, var(--poster-start), var(--poster-end) 70%, #2a1547);
+  background-blend-mode: soft-light, normal, normal;
+}
+
+.event-poster-stock:is([data-category="Technology"], [data-category="Gaming"]) {
+  --poster-start: #c9a6f0;
+  --poster-end: #7542ad;
+}
+
+.event-artwork.event-poster-stock::before {
+  content: none;
 }

@@ -1,0 +1,71 @@
+.draft-preview > h2 {
+  margin-bottom: 1rem;
+}
+
+.draft-preview-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--card);
+  box-shadow:
+    0 5px 0 var(--line),
+    0 14px 28px rgb(22 7 48 / 20%);
+}
+
+.draft-preview-card .card-cover {
+  width: 100%;
+  max-height: 25rem;
+}
+
+.draft-preview-card .event-artwork:has(img) {
+  background: var(--lavender);
+}
+
+.draft-preview-card .event-artwork:has(img)::before {
+  display: none;
+}
+
+.draft-preview-card .event-artwork img {
+  object-fit: contain;
+}
+
+.draft-preview-copy {
+  --foil-opacity: 0.55;
+  position: relative;
+  isolation: isolate;
+  background: var(--raised-background);
+  color: var(--raised-ink);
+}
+
+:root[data-theme="light"] .draft-preview-copy {
+  --foil-opacity: 0.38;
+}
+
+.draft-preview-card .card-content {
+  padding-inline-end: 1rem;
+}
+
+.draft-preview-card p {
+  max-width: none;
+  margin-top: 0;
+  overflow-wrap: anywhere;
+}
+
+.draft-preview-details {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.draft-preview-details h4 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.draft-preview-details p {
+  white-space: pre-wrap;
+}
+
+.draft-preview-details p + h4 {
+  margin-top: 0.5rem;
+}

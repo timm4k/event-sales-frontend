@@ -1,6 +1,7 @@
 import { FoilSurface } from "../../effects/FoilSurface";
 import { useLayoutEffect, useRef } from "react";
-import { AuthForm, type AuthMode } from "./AuthForm";
+import { AuthForm } from "./AuthForm";
+import type { AuthMode } from "./authLocation";
 
 type AuthDialogProps = {
   mode: AuthMode;
@@ -59,7 +60,7 @@ export function AuthDialog({ mode, onModeChange, onClose }: AuthDialogProps) {
         </button>
         <AuthForm key={mode} mode={mode} onModeChange={onModeChange} />
         <div className="auth-stub" aria-hidden="true">
-          <span className="auth-stub-label">Tiqora</span>
+          <span className="auth-stub-label brand-script">Tiqora</span>
           <span className="auth-barcode" />
         </div>
       </div>

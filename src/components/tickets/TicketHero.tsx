@@ -1,5 +1,6 @@
 import { FoilSurface } from "../../effects/FoilSurface";
 import { Link } from "react-router";
+import { Wordmark } from "../navigation/Wordmark";
 import { NavigationLinks } from "../navigation/SiteNavigation";
 
 export function TicketHero() {
@@ -11,9 +12,7 @@ export function TicketHero() {
         <div className="ticket-edge ticket-edge-top" aria-hidden="true" />
         <FoilSurface className="ticket-stock" />
         <header className="ticket-header">
-          <Link className="wordmark" to="/">
-            Tiqora
-          </Link>
+          <Wordmark />
         </header>
 
         <div className="ticket-main">

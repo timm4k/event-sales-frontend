@@ -1,9 +1,0 @@
-.depth-filter {
-  min-height: 44px;
-  color: var(--ink);
-  background: linear-gradient(165deg, var(--lavender), var(--card) 72%);
-  box-shadow:
-    0 3px 0 var(--line),
-    0 7px 15px rgb(32 10 61 / 17%),
-    inset 0 1px rgb(255 255 255 / 16%);
-}

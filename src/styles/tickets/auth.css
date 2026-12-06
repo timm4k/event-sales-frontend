@@ -2,13 +2,14 @@
   width: min(calc(100% - 1.5rem), 43rem);
   max-width: none;
   max-height: calc(100dvh - 1.5rem);
-  padding: 0;
   border: 0;
   color: #fff5ff;
   background: transparent;
   overflow: auto;
   scrollbar-width: none;
   overscroll-behavior: contain;
+  filter: drop-shadow(0 1.2rem 1.65rem rgb(10 4 20 / 52%));
+  padding: 8px;
 }
 
 .auth-dialog::backdrop {
@@ -35,19 +36,6 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background:
-    radial-gradient(
-      ellipse at 95% 27%,
-      rgb(220 160 255 / 51%),
-      transparent 51%
-    ),
-    linear-gradient(
-      148deg,
-      transparent 31%,
-      rgb(242 182 255 / 26%) 49%,
-      transparent 67%
-    ),
-    linear-gradient(123deg, #291047 8%, #482078 54%, #702dce);
   mask:
     radial-gradient(
       circle at 0 0,
@@ -80,7 +68,9 @@
       #000 calc(var(--auth-cutout) + 1px)
     );
   mask-composite: intersect;
-  content: "";
+  background:
+    radial-gradient(ellipse at 94% 24%, rgb(158 94 221 / 49%), transparent 54%),
+    linear-gradient(129deg, #190c2a 8%, #331753 57%, #542988);
 }
 
 .auth-close {
@@ -103,112 +93,6 @@
   background: #5e287d;
 }
 
-.auth-form-panel {
-  min-width: 0;
-  padding: clamp(1.1rem, 4vw, 1.8rem) clamp(1.25rem, 5vw, 2.8rem);
-}
-.auth-form-panel h2 {
-  font-size: clamp(2rem, 6vw, 4rem);
-}
-.auth-switch {
-  margin-top: 0.55rem;
-  color: #f2deff;
-}
-.auth-switch button {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  color: #f6f987;
-  background: transparent;
-  font: inherit;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-
-.auth-form {
-  display: grid;
-  gap: 0.65rem;
-  margin-top: 0.5rem;
-}
-.auth-field {
-  display: grid;
-  min-width: 0;
-  gap: 0.32rem;
-}
-.auth-field label {
-  font-weight: 680;
-}
-.auth-field input {
-  width: 100%;
-  min-width: 0;
-  min-height: 46px;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid #cda9ea;
-  border-radius: 0.55rem;
-  color: #28113a;
-  background: #fdf5ff;
-  font: inherit;
-}
-
-.auth-ticket :is(a, button, input):focus-visible {
-  outline-color: #f6f987;
-}
-.auth-password {
-  position: relative;
-}
-.auth-password input {
-  padding-inline-end: 3.25rem;
-}
-.auth-password button {
-  position: absolute;
-  inset: 2px 2px 2px auto;
-  display: grid;
-  place-items: center;
-  min-width: 44px;
-  padding: 0.35rem 0.45rem;
-  border: 0;
-  border-radius: 0.45rem;
-  color: #522878;
-  background: transparent;
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
-}
-
-.auth-field [aria-invalid="true"] {
-  border: 2px solid #b72f5d;
-}
-.auth-error,
-.auth-hint {
-  font-size: 0.875rem;
-}
-.auth-error {
-  color: var(--auth-error);
-}
-.auth-hint,
-.auth-status {
-  color: #f5e3ff;
-}
-
-.auth-submit {
-  width: 100%;
-  border: 0;
-  color: #241038;
-  background: #f6f987;
-  font: inherit;
-  font-weight: 750;
-  cursor: pointer;
-}
-
-.auth-status {
-  font-size: 0.9rem;
-}
-.auth-status:empty {
-  display: none;
-}
-
 .auth-stub {
   display: flex;
   flex-direction: column;
@@ -217,15 +101,14 @@
   gap: 1.25rem;
   margin-block: var(--auth-cutout);
   border-left: 1px dashed rgb(255 238 255 / 60%);
+  box-shadow: inset 6px 0 11px -6px #1c082f;
 }
 
 .auth-stub-label {
   writing-mode: vertical-rl;
   color: #f2d7ff;
   font-size: clamp(1.15rem, 4.5vw, 2.55rem);
-  font-weight: 850;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  text-shadow: 1px 2px #62348a, 2px 3px #45245d;
 }
 
 .auth-barcode {
@@ -251,32 +134,8 @@
   }
 }
 
-.auth-stock {
-  background:
-    radial-gradient(ellipse at 94% 24%, rgb(158 94 221 / 49%), transparent 54%),
-    linear-gradient(129deg, #190c2a 8%, #331753 57%, #542988);
-}
-
-.auth-dialog {
-  padding-bottom: 8px;
-  filter: drop-shadow(0 1.2rem 1.65rem rgb(10 4 20 / 52%));
-}
-
-.auth-stub {
-  box-shadow: inset 6px 0 11px -6px #1c082f;
-}
-
 .auth-rim {
   z-index: -2;
-  translate: 1px 5px;
-  background: linear-gradient(120deg, #442269, #b181e0 63%, #4c2876);
-}
-
-.auth-dialog {
-  padding: 8px;
-}
-
-.auth-rim {
   translate: 5px 5px;
   background: linear-gradient(135deg, #26123b, #b181e0 66%, #633b98);
 }

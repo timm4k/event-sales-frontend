@@ -4,6 +4,30 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Tiqora</title>
+    <script>
+      (() => {
+        let theme = matchMedia("(prefers-color-scheme: light)").matches
+          ? "light"
+          : "dark";
+        try {
+          const saved = localStorage.getItem("live-theme");
+          if (saved === "light" || saved === "dark") theme = saved;
+        } catch {
+          // keep system preference when browser storage unavailable
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <style>
+      html {
+        background: #b3a2d3;
+        color-scheme: light;
+      }
+      html[data-theme="dark"] {
+        background: #11081d;
+        color-scheme: dark;
+      }
+    </style>
   </head>
   <body>
     <div id="root"></div>

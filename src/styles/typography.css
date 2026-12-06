@@ -1,0 +1,56 @@
+@font-face {
+  font-family: "Playball";
+  src: url("/fonts/playball-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lobster";
+  src: url("/fonts/lobster-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.brand-script {
+  font-family: "Playball", "Segoe Script", cursive;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.display-heading {
+  font-family: "Lobster", "Segoe Script", cursive;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: 0;
+  text-shadow: var(
+    --display-heading-shadow,
+    1px 1px var(--line),
+    2px 2px 0 rgb(105 69 139 / 42%)
+  );
+}
+
+.display-heading.display-heading--page {
+  --heading-edge: #69458b;
+  --heading-shadow: rgb(44 16 70 / 37%);
+  color: #53277a;
+  text-wrap: balance;
+  -webkit-text-stroke: 0.6px #f3deff;
+  text-shadow:
+    1px 1px var(--heading-edge),
+    2px 2px var(--heading-edge),
+    3px 3px var(--heading-edge),
+    4px 4px var(--heading-edge),
+    5px 5px var(--heading-edge),
+    6px 8px 13px var(--heading-shadow);
+}
+
+:root[data-theme="dark"] .display-heading.display-heading--page {
+  --heading-edge: #7545a0;
+  --heading-shadow: rgb(7 2 17 / 55%);
+  color: #ecd3ff;
+  -webkit-text-stroke-color: #f8e9ff;
+}

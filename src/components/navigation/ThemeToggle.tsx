@@ -4,8 +4,8 @@ type Theme = "light" | "dark";
 const themeChange = "tiqora-theme-change";
 
 function initialTheme(): Theme {
-  const saved = localStorage.getItem("live-theme");
-  if (saved === "light" || saved === "dark") return saved;
+  const active = document.documentElement.dataset.theme;
+  if (active === "light" || active === "dark") return active;
   return window.matchMedia("(prefers-color-scheme: light)").matches
     ? "light"
     : "dark";
@@ -14,11 +14,6 @@ function initialTheme(): Theme {
 export function ThemeToggle() {
   const [theme, setTheme] = useState(initialTheme);
   const nextTheme = theme === "dark" ? "light" : "dark";
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem("live-theme", theme);
-  }, [theme]);
 
   useEffect(() => {
     function syncTheme() {
@@ -30,7 +25,12 @@ export function ThemeToggle() {
   }, []);
 
   function changeTheme() {
-    localStorage.setItem("live-theme", nextTheme);
+    document.documentElement.dataset.theme = nextTheme;
+    try {
+      localStorage.setItem("live-theme", nextTheme);
+    } catch {
+      // current tab can still switch themes
+    }
     window.dispatchEvent(new Event(themeChange));
   }
 

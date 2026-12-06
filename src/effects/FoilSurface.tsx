@@ -1,19 +1,24 @@
 import { useEffect, useRef } from "react";
 import { createFoilRenderer } from "./foilRenderer";
 
-export function FoilSurface({ className }: { className: string }) {
+export function FoilSurface({
+  className = "",
+  canvasEnabled = true,
+}: {
+  className?: string;
+  canvasEnabled?: boolean;
+}) {
   const surface = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const layer = surface.current;
-    const ticket = layer?.parentElement;
-    if (!layer || !ticket) return;
+    const host = layer?.parentElement;
+    if (!layer || !host) return;
 
     const canvas = document.createElement("canvas");
     canvas.className = "foil-light";
-    layer.appendChild(canvas);
-    const renderer = createFoilRenderer(canvas);
-    if (!renderer) canvas.remove();
+    const renderer = canvasEnabled ? createFoilRenderer(canvas) : null;
+    if (renderer) layer.appendChild(canvas);
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let x = 0;
@@ -31,6 +36,8 @@ export function FoilSurface({ className }: { className: string }) {
 
     function draw(now: number) {
       frame = 0;
+      if (!visible || document.hidden) return;
+
       const delta = lastTime
         ? Math.min((now - lastTime) / 1000, 0.025)
         : 1 / 60;
@@ -45,8 +52,8 @@ export function FoilSurface({ className }: { className: string }) {
         y += (targetY - y) * smoothing;
       }
 
-      ticket?.style.setProperty("--foil-x", x.toFixed(3));
-      ticket?.style.setProperty("--foil-y", y.toFixed(3));
+      host?.style.setProperty("--foil-x", x.toFixed(3));
+      host?.style.setProperty("--foil-y", y.toFixed(3));
       renderer?.draw(x, y);
 
       if (Math.hypot(x - targetX, y - targetY) > 0.012) {
@@ -84,9 +91,9 @@ export function FoilSurface({ className }: { className: string }) {
       visible = entry.isIntersecting;
       if (visible) requestDraw();
     });
-    visibility.observe(ticket);
-    ticket.addEventListener("pointermove", follow);
-    ticket.addEventListener("pointerleave", settle);
+    visibility.observe(host);
+    host.addEventListener("pointermove", follow);
+    host.addEventListener("pointerleave", settle);
     window.addEventListener("blur", settle);
     document.addEventListener("visibilitychange", requestDraw);
     reducedMotion.addEventListener("change", settle);
@@ -95,21 +102,21 @@ export function FoilSurface({ className }: { className: string }) {
       cancelAnimationFrame(frame);
       resize.disconnect();
       visibility.disconnect();
-      ticket.removeEventListener("pointermove", follow);
-      ticket.removeEventListener("pointerleave", settle);
+      host.removeEventListener("pointermove", follow);
+      host.removeEventListener("pointerleave", settle);
       window.removeEventListener("blur", settle);
       document.removeEventListener("visibilitychange", requestDraw);
       reducedMotion.removeEventListener("change", settle);
       renderer?.dispose();
       canvas.remove();
-      ticket.style.removeProperty("--foil-x");
-      ticket.style.removeProperty("--foil-y");
+      host.style.removeProperty("--foil-x");
+      host.style.removeProperty("--foil-y");
     };
-  }, []);
+  }, [canvasEnabled]);
 
   return (
     <div
-      className={`foil-surface ${className}`}
+      className={className ? `foil-surface ${className}` : "foil-surface"}
       ref={surface}
       aria-hidden="true"
     />

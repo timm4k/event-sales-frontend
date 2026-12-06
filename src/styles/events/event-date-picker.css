@@ -1,0 +1,115 @@
+.event-date-picker {
+  position: relative;
+  min-width: 0;
+}
+
+.event-date-picker > summary,
+.event-date-panel {
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  color: var(--raised-ink);
+  background: var(--raised-background);
+  box-shadow: var(--raised-shadow);
+}
+
+.event-date-picker > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  list-style: none;
+  min-height: 44px;
+  padding: 0.65rem 0.8rem;
+  cursor: pointer;
+}
+
+.event-date-picker > summary::-webkit-details-marker {
+  display: none;
+}
+
+.event-date-picker > summary::after {
+  flex-shrink: 0;
+  color: var(--accent);
+  content: var(--select-arrow);
+}
+
+.event-date-picker > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.event-date-panel {
+  position: absolute;
+  z-index: 10;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  width: min(21rem, calc(100vw - 5rem));
+  margin-top: 0.45rem;
+  color: var(--ink);
+  background: var(--card);
+  box-shadow:
+    0 5px 0 var(--line),
+    0 14px 28px rgb(22 9 38 / 32%);
+  padding: 0.6rem;
+}
+
+.event-date-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.event-date-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.15rem;
+  margin-block: 0.55rem;
+  text-align: center;
+}
+
+.event-date-panel button {
+  min-height: 36px;
+  padding: 0.2rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  color: var(--ink);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.event-date-heading button {
+  min-width: 32px;
+}
+
+.event-date-panel button:is(:hover, [aria-pressed="true"]):enabled {
+  border-color: var(--line);
+  color: var(--accent);
+  background: var(--lavender);
+  box-shadow: 0 2px 0 var(--line);
+}
+
+.event-date-panel button:disabled {
+  opacity: 0.4;
+}
+
+.event-date-range {
+  display: grid;
+  gap: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.event-date-range label {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 7rem);
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.event-date-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.4rem;
+}

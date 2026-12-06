@@ -1,0 +1,43 @@
+const eventTimeZone = "Europe/Kyiv";
+
+const eventDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "long",
+  timeZone: eventTimeZone,
+});
+
+const eventTime = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: eventTimeZone,
+});
+
+export function formatEventDate(beginAt: string) {
+  const date = new Date(beginAt);
+  return `${eventDate.format(date)} · ${eventTime.format(date)}`;
+}
+
+const kyivDateTime = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: eventTimeZone,
+  dateStyle: "short",
+  timeStyle: "short",
+  hourCycle: "h23",
+});
+
+export function kyivMinute(now = new Date()) {
+  return kyivDateTime.format(now).replace(" ", "T");
+}
+
+export function isUpcoming(start: number, now: number) {
+  return start >= now;
+}
+
+export function validDateTime(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(value)) return false;
+  const timestamp = value.replace(" ", "T");
+  const date = new Date(timestamp + "Z");
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 16) === timestamp
+  );
+}

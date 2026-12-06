@@ -1,36 +1,3 @@
-.hero-content {
-  max-width: 45rem;
-  padding-bottom: 2rem;
-}
-.hero-content h1 {
-  text-wrap: balance;
-}
-.hero-content em {
-  color: var(--yellow);
-  font-style: normal;
-}
-.hero-content p {
-  max-width: 34ch;
-  margin-block: 1.25rem 1.65rem;
-  font-size: clamp(1rem, 2vw, 1.25rem);
-}
-
-.hero-event {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  min-height: 44px;
-  font-weight: 700;
-}
-
-.hero-event {
-  position: absolute;
-  right: clamp(1.4rem, 3vw, 2rem);
-  bottom: 1rem;
-  font-size: 0.9rem;
-  text-underline-offset: 0.3em;
-}
-
 .home-hero {
   display: grid;
   align-items: center;
@@ -42,9 +9,9 @@
   --ticket-cutout: clamp(0.7rem, 1.5vw, 1.65rem);
   --ticket-split: 80%;
   --tear-depth: clamp(2.85rem, 8vw, 8rem);
-  --ticket-stock-base: #4b1694;
-  --ticket-stock-deep: #271047;
-  --ticket-stock-flare: #a964ff;
+  --ticket-stock-base: #301153;
+  --ticket-stock-deep: #0e081c;
+  --ticket-stock-flare: #66429c;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -83,7 +50,7 @@
   z-index: -1;
   inset: 0;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.32' filter='url(%23grain)'/%3E%3C/svg%3E"),
+    var(--surface-grain),
     radial-gradient(
       ellipse 60% 95% at 88% 100%,
       var(--ticket-stock-flare),
@@ -106,9 +73,9 @@
 }
 
 :root[data-theme="light"] .admission-ticket {
-  --ticket-stock-base: #6224bc;
-  --ticket-stock-deep: #391363;
-  --ticket-stock-flare: #cd95ff;
+  --ticket-stock-base: #452079;
+  --ticket-stock-deep: #1e1035;
+  --ticket-stock-flare: #8e64c5;
 }
 
 .ticket-header {
@@ -118,14 +85,9 @@
   gap: 0.4rem 1rem;
 }
 
-.ticket-header .wordmark {
-  font-size: clamp(1.7rem, 3vw, 3rem);
-  letter-spacing: -0.07em;
-}
-
-.ticket-header .wordmark span,
 .ticket-main h1 em {
   color: #edceff;
+  font-style: normal;
 }
 .ticket-stub nav a:hover,
 .ticket-stub .theme-toggle {
@@ -150,10 +112,6 @@
   line-height: 0.94;
   text-shadow: 0 3px 26px rgb(34 5 57 / 44%);
 }
-
-.ticket-main h1 em {
-  font-style: normal;
-}
 .ticket-main p {
   max-width: 38ch;
   margin: 1.2rem 0 1.6rem;
@@ -171,10 +129,13 @@
   position: relative;
   display: grid;
   align-content: center;
-  justify-items: center;
-  gap: clamp(1.3rem, 5vw, 5rem);
   padding: 1rem;
   color: #f9e3ff;
+  grid-column: 2;
+  grid-row: 1 / -1;
+  justify-items: end;
+  gap: 1.5rem;
+  padding-inline: 0.7rem clamp(1rem, 3vw, 3.5rem);
 }
 
 .stub-barcode {
@@ -193,53 +154,11 @@
   opacity: 0.8;
 }
 
-@media (max-width: 42rem) {
-  .admission-ticket {
-    --ticket-split: calc(100% - 16rem);
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto 1fr 16rem;
-    padding-block: 1rem 0;
-  }
-  .ticket-header {
-    padding-inline: 1.15rem;
-  }
-  .ticket-header nav {
-    gap: 0;
-  }
-  .ticket-header nav a {
-    padding-inline: 0.45rem;
-  }
-  .ticket-main {
-    padding-block: 2.6rem;
-  }
-  .ticket-main h1 {
-    font-size: clamp(2.35rem, 10.8vw, 4.7rem);
-  }
-  .ticket-stub {
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    justify-items: end;
-    padding: 0.7rem 1.55rem;
-  }
-  .stub-barcode {
-    width: 5.5rem;
-    height: 1.6rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .admission-ticket {
     transform: none;
     transition: none;
   }
-}
-
-.ticket-stub {
-  grid-column: 2;
-  grid-row: 1 / -1;
-  justify-items: end;
-  gap: 1.5rem;
-  padding-inline: 0.7rem clamp(1rem, 3vw, 3.5rem);
 }
 
 .ticket-stub nav {
@@ -254,55 +173,6 @@
 }
 .ticket-stub .stub-barcode {
   justify-self: end;
-}
-
-@media (max-width: 42rem) {
-  .ticket-stub {
-    grid-column: 1;
-    grid-row: 3;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
-    padding-inline: 1.55rem;
-  }
-}
-
-@media (max-width: 42rem) {
-  .home-hero {
-    min-height: 0;
-    padding: 0;
-  }
-  .admission-ticket {
-    --ticket-split: 65%;
-    min-height: 0;
-    grid-template-columns: minmax(0, 65%) minmax(0, 35%);
-    grid-template-rows: auto 1fr;
-    padding-block: 1rem;
-  }
-
-  .ticket-main {
-    padding: 1rem clamp(0.85rem, 4vw, 1.5rem) 1.25rem;
-  }
-  .ticket-main h1 {
-    font-size: clamp(1.75rem, 8vw, 3.25rem);
-    overflow-wrap: normal;
-  }
-  .ticket-stub {
-    grid-column: 2;
-    grid-row: 1 / -1;
-    padding-inline: 0.35rem clamp(0.45rem, 2.5vw, 1rem);
-  }
-  .ticket-stub nav a,
-  .ticket-stub .theme-toggle {
-    padding-inline: 0.4rem;
-    font-size: clamp(0.7rem, 2.9vw, 0.9rem);
-  }
-  .ticket-stub .theme-toggle {
-    gap: 0.25rem;
-    white-space: nowrap;
-  }
-  .ticket-stub .stub-barcode {
-    width: min(100%, 5rem);
-  }
 }
 
 .ticket-stock,
@@ -396,8 +266,52 @@
 }
 
 @media (max-width: 42rem) {
+  .admission-ticket {
+    --ticket-split: 65%;
+    min-height: 0;
+    grid-template-columns: minmax(0, 65%) minmax(0, 35%);
+    grid-template-rows: auto 1fr;
+    padding-block: 1rem;
+  }
+  .ticket-header {
+    padding-inline: 1.15rem;
+  }
+  .ticket-main {
+    padding: 1rem clamp(0.85rem, 4vw, 1.5rem) 1.25rem;
+  }
+  .ticket-main h1 {
+    font-size: clamp(1.75rem, 8vw, 3.25rem);
+    overflow-wrap: normal;
+  }
+  .ticket-stub {
+    align-items: center;
+    justify-items: end;
+    padding: 0.7rem 1.55rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    grid-column: 2;
+    grid-row: 1 / -1;
+    padding-inline: 0.35rem clamp(0.45rem, 2.5vw, 1rem);
+  }
+  .stub-barcode {
+    width: 5.5rem;
+    height: 1.6rem;
+  }
   .home-hero {
+    min-height: 0;
     padding: 0.35rem 0.35rem 0.75rem;
+  }
+  .ticket-stub nav a,
+  .ticket-stub .theme-toggle {
+    padding-inline: 0.4rem;
+    font-size: clamp(0.7rem, 2.9vw, 0.9rem);
+  }
+  .ticket-stub .theme-toggle {
+    gap: 0.25rem;
+    white-space: nowrap;
+  }
+  .ticket-stub .stub-barcode {
+    width: min(100%, 5rem);
   }
 }
 
@@ -427,16 +341,4 @@
       #c89be7 var(--tear-depth),
       transparent calc(var(--tear-depth) + 8px)
     );
-}
-
-.admission-ticket {
-  --ticket-stock-base: #301153;
-  --ticket-stock-deep: #0e081c;
-  --ticket-stock-flare: #66429c;
-}
-
-:root[data-theme="light"] .admission-ticket {
-  --ticket-stock-base: #452079;
-  --ticket-stock-deep: #1e1035;
-  --ticket-stock-flare: #8e64c5;
 }

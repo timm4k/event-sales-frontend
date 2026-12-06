@@ -1,5 +1,5 @@
 import { createFullscreenProgram } from "./fullscreenProgram";
-import fragmentSource from "./shaders/ticket-foil.frag?raw";
+import fragmentSource from "./shaders/foil.frag?raw";
 
 export function createFoilRenderer(canvas: HTMLCanvasElement) {
   const gl = canvas.getContext("webgl2", {

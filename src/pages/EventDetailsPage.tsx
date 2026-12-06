@@ -1,7 +1,8 @@
 import { TicketVisual } from "../components/tickets/TicketVisual";
 import { Link, useParams } from "react-router";
 import { EventArtwork } from "../features/events/components/EventArtwork";
-import { events, formatEventDate } from "../features/events/data/events";
+import { formatEventDate } from "../features/events/data/eventDates";
+import { events } from "../features/events/data/events";
 
 export function EventDetailsPage() {
   const { id } = useParams();
@@ -18,6 +19,7 @@ export function EventDetailsPage() {
             <EventArtwork
               event={event}
               eager
+              ticketBackdrop
               fallback={<TicketVisual title={event.title} />}
             />
           </div>

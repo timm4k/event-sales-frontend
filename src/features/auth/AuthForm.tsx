@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 
-export type AuthMode = "login" | "register";
+import type { AuthMode } from "./authLocation";
 type Field = "email" | "password" | "confirmPassword";
 type Errors = Partial<Record<Field, string>>;
 
@@ -101,7 +101,9 @@ export function AuthForm({
 
   return (
     <div className="auth-form-panel">
-      <h2 id="auth-title">{title}</h2>
+      <h2 id="auth-title" className="display-heading">
+        {title}
+      </h2>
       <p className="auth-switch">
         {register ? "Already have an account?" : "New to Tiqora?"}{" "}
         <button

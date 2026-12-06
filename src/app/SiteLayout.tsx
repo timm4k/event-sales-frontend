@@ -1,22 +1,29 @@
 import { GnomonBackground } from "../effects/GnomonBackground";
 import { AuthDialog } from "../features/auth/AuthDialog";
-import type { AuthMode } from "../features/auth/AuthForm";
+import {
+  authSearchParams,
+  readAuthMode,
+  type AuthMode,
+} from "../features/auth/authLocation";
 import { useEffect } from "react";
 import { Outlet, useLocation, useSearchParams } from "react-router";
+import { BackToTop } from "../components/navigation/BackToTop";
 import { SiteNavigation } from "../components/navigation/SiteNavigation";
 
 export function SiteLayout() {
   const { pathname } = useLocation();
   const homePage = pathname === "/";
-  const catalogPage = pathname === "/events" || pathname === "/events/";
+  const catalogPage = [
+    "/events",
+    "/events/new",
+    "/my-tickets",
+    "/events/expired",
+  ].includes(pathname.replace(/\/$/, ""));
   const [params, setParams] = useSearchParams();
-  const mode = params.get("auth");
+  const mode = readAuthMode(params);
 
   function updateAuth(nextMode?: AuthMode) {
-    const next = new URLSearchParams(params);
-    if (nextMode) next.set("auth", nextMode);
-    else next.delete("auth");
-    setParams(next, { replace: true });
+    setParams(authSearchParams(params, nextMode), { replace: true });
   }
 
   useEffect(() => {
@@ -39,7 +46,8 @@ export function SiteLayout() {
       >
         <Outlet />
       </main>
-      {(mode === "login" || mode === "register") && (
+      <BackToTop />
+      {mode && (
         <AuthDialog
           mode={mode}
           onModeChange={updateAuth}
