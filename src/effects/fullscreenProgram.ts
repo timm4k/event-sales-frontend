@@ -20,18 +20,26 @@ export function createFullscreenProgram(
   gl: WebGL2RenderingContext,
   fragmentSource: string,
 ) {
-  const vertex = compileShader(gl, gl.VERTEX_SHADER, vertexSource);
-  const fragment = compileShader(gl, gl.FRAGMENT_SHADER, fragmentSource);
+  return createWebGLProgram(gl, vertexSource, fragmentSource);
+}
+
+export function createWebGLProgram(
+  gl: WebGL2RenderingContext,
+  vertex: string,
+  fragment: string,
+) {
+  const vertexShader = compileShader(gl, gl.VERTEX_SHADER, vertex);
+  const fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, fragment);
   const program = gl.createProgram();
 
-  if (program && vertex && fragment) {
-    gl.attachShader(program, vertex);
-    gl.attachShader(program, fragment);
+  if (program && vertexShader && fragmentShader) {
+    gl.attachShader(program, vertexShader);
+    gl.attachShader(program, fragmentShader);
     gl.linkProgram(program);
   }
 
-  if (vertex) gl.deleteShader(vertex);
-  if (fragment) gl.deleteShader(fragment);
+  if (vertexShader) gl.deleteShader(vertexShader);
+  if (fragmentShader) gl.deleteShader(fragmentShader);
   if (!program) return null;
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     gl.deleteProgram(program);

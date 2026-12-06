@@ -9,8 +9,7 @@
 @import "./events/catalog.css";
 @import "./events/event-details.css";
 @import "./events/event-gallery.css";
-@import "./tickets/home-ticket.css";
-@import "./effects/ticket-motion.css";
+@import "./effects/ticket-transition.css";
 @import "./tickets/auth.css";
 @import "./tickets/auth-form.css";
 @import "./effects/foil.css";

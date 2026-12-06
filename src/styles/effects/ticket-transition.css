@@ -1,0 +1,296 @@
+@property --jump-light-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 35deg;
+}
+
+.lineup-jump {
+  display: flex;
+  justify-content: center;
+  padding: 0 1rem 0.75rem;
+}
+
+.lineup-jump-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  min-height: 52px;
+  padding: 0.65rem 1.65rem;
+  border: 2px solid transparent;
+  border-radius: 0.85rem;
+  color: #fff3ff;
+  background:
+    linear-gradient(150deg, #281248, #180b30 74%) padding-box,
+    conic-gradient(
+        from var(--jump-light-angle, 35deg),
+        #7543d4,
+        #d39aff,
+        #f5f7ab,
+        #a399ff,
+        #7543d4
+      )
+      border-box;
+  box-shadow:
+    inset 0 1px rgb(248 217 255 / 32%),
+    0 0 18px rgb(164 107 255 / 41%),
+    0 6px 0 #271241;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.lineup-jump-link:hover {
+  box-shadow:
+    inset 0 1px rgb(248 217 255 / 43%),
+    0 0 25px rgb(164 107 255 / 64%),
+    0 6px 0 #271241;
+}
+
+.lineup-jump-link span {
+  color: #f6f987;
+  font-size: 1.15rem;
+}
+
+:root[data-theme="light"] .lineup-jump-link {
+  color: var(--raised-ink);
+  background:
+    var(--raised-background) padding-box,
+    conic-gradient(
+        from var(--jump-light-angle),
+        #8e5bc4,
+        #c291ef,
+        #fdf4ff,
+        #aa74dc,
+        #8e5bc4
+      )
+      border-box;
+  box-shadow:
+    var(--raised-shadow),
+    0 0 18px rgb(231 196 255 / 62%);
+}
+
+:root[data-theme="light"] .lineup-jump-link:hover {
+  box-shadow:
+    var(--raised-shadow),
+    0 0 24px rgb(231 196 255 / 90%);
+}
+
+:root[data-theme="light"] .lineup-jump-link span {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lineup-jump-link {
+    animation: lineup-jump-light 3.5s linear infinite;
+  }
+
+  .lineup-jump-link:hover {
+    animation-duration: 1.8s;
+  }
+}
+
+@keyframes lineup-jump-light {
+  to {
+    --jump-light-angle: 395deg;
+  }
+}
+
+.ticket-transition {
+  --transition-stock: #ad87dc;
+  --transition-stock-highlight: var(--lavender);
+  --transition-ink: var(--raised-ink);
+  --transition-glow: #f4e9ff;
+  --transition-halo: #c3a6eb;
+  --transition-edge: #ad96cb;
+  --transition-perimeter: #b3a2d3;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  color: var(--transition-ink);
+  background:
+    radial-gradient(
+      ellipse at 47% 49%,
+      var(--transition-glow),
+      var(--transition-halo) 33%,
+      transparent 69%
+    ),
+    radial-gradient(
+      ellipse at 83% 24%,
+      var(--transition-stock),
+      transparent 56%
+    ),
+    var(--transition-perimeter);
+  animation: ticket-transition-stage var(--ticket-transition-duration) ease both;
+}
+
+:root[data-theme="dark"] .ticket-transition {
+  --transition-stock: var(--raised-light);
+  --transition-stock-highlight: #a47ad5;
+  --transition-glow: #a06bff;
+  --transition-halo: #563779;
+  --transition-edge: #624580;
+  --transition-perimeter: var(--card);
+}
+
+.ticket-transition::backdrop {
+  background: color-mix(in srgb, var(--card) 45%, transparent);
+}
+
+.ticket-transition-canvas,
+.ticket-transition-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ticket-transition-canvas {
+  visibility: hidden;
+}
+
+.ticket-transition[data-renderer="webgl"] .ticket-transition-canvas {
+  visibility: visible;
+}
+
+.ticket-transition[data-renderer="webgl"] .ticket-transition-fallback {
+  visibility: hidden;
+}
+
+.ticket-transition-fallback {
+  perspective: 900px;
+}
+
+.transition-ticket {
+  --flight-x: 0px;
+  --flight-y: 0px;
+  --flight-angle: -11deg;
+  --flight-width: min(62vw, 32rem);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-template-columns: minmax(0, 68fr) minmax(0, 32fr);
+  width: var(--flight-width);
+  aspect-ratio: 2.05;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 8px 0 var(--transition-edge))
+    drop-shadow(0 0 18px rgb(185 124 255 / 45%));
+  animation: fallback-ticket-flight var(--ticket-transition-duration) ease both;
+}
+
+.transition-ticket--upper-left {
+  --flight-x: -32vw;
+  --flight-y: -24vh;
+  --flight-angle: -25deg;
+  --flight-width: min(19vw, 10rem);
+}
+.transition-ticket--upper-right {
+  --flight-x: 32vw;
+  --flight-y: -24vh;
+  --flight-angle: 25deg;
+  --flight-width: min(20vw, 9rem);
+}
+.transition-ticket--lower-left {
+  --flight-x: -31vw;
+  --flight-y: 22vh;
+  --flight-angle: 17deg;
+  --flight-width: min(19vw, 10rem);
+}
+.transition-ticket--lower-right {
+  --flight-x: 31vw;
+  --flight-y: 23vh;
+  --flight-angle: -26deg;
+  --flight-width: min(22vw, 11rem);
+}
+
+.transition-ticket-body,
+.transition-ticket-stub {
+  --notch: 8%;
+  background:
+    var(--surface-grain),
+    linear-gradient(
+      140deg,
+      var(--transition-stock),
+      var(--transition-stock-highlight) 52%,
+      var(--transition-stock)
+    );
+  background-blend-mode: soft-light, normal;
+  box-shadow: inset 0 2px rgb(252 225 255 / 59%);
+}
+
+.transition-ticket-body {
+  display: grid;
+  place-items: center;
+  font-size: clamp(2rem, 7vw, 5rem);
+  mask:
+    radial-gradient(circle at 0 0, transparent var(--notch), #000 0),
+    radial-gradient(circle at 0 100%, transparent var(--notch), #000 0),
+    radial-gradient(circle at 100% 0, transparent var(--notch), #000 0),
+    radial-gradient(circle at 100% 100%, transparent var(--notch), #000 0);
+  mask-composite: intersect;
+}
+
+.transition-ticket-stub {
+  position: relative;
+  border-inline-start: 1px dashed var(--transition-ink);
+  transform-origin: left center;
+  animation: fallback-stub-tear var(--ticket-transition-duration) ease both;
+}
+
+.transition-ticket-stub::after {
+  position: absolute;
+  inset: 36% 24%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--transition-ink) 0 2px,
+    transparent 2px 5px
+  );
+  content: "";
+}
+
+@keyframes ticket-transition-stage {
+  0% {
+    opacity: 0;
+  }
+  16%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes fallback-ticket-flight {
+  0% {
+    transform: translate(-50%, -40%) translate(var(--flight-x), var(--flight-y))
+      scale(0.35) rotateY(-42deg);
+  }
+  39% {
+    transform: translate(-50%, -50%) scale(0.82) rotateY(150deg);
+  }
+  77%,
+  100% {
+    transform: translate(-50%, -50%) translate(var(--flight-x), var(--flight-y))
+      rotateY(340deg) rotateZ(var(--flight-angle));
+  }
+}
+
+@keyframes fallback-stub-tear {
+  0%,
+  37% {
+    transform: none;
+  }
+  93%,
+  100% {
+    transform: translate3d(39%, -36%, 24px) rotateY(-27deg) rotateZ(17deg);
+  }
+}

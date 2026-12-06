@@ -5,17 +5,12 @@ import { AuthenticatedContext } from "../../features/auth/AuthSessionContext";
 import { ThemeToggle } from "./ThemeToggle";
 import { Wordmark } from "./Wordmark";
 
-export function NavigationLinks({
-  themeFirst = false,
-}: {
-  themeFirst?: boolean;
-}) {
+function NavigationLinks() {
   const isAuthenticated = useContext(AuthenticatedContext);
   const [params] = useSearchParams();
 
   return (
     <nav aria-label="Main navigation">
-      {themeFirst && <ThemeToggle />}
       <NavLink to="/events">Events</NavLink>
       <Link to={{ search: authSearchParams(params, "login").toString() }}>
         Log in
@@ -28,7 +23,7 @@ export function NavigationLinks({
           Sign up
         </Link>
       )}
-      {!themeFirst && <ThemeToggle />}
+      <ThemeToggle />
     </nav>
   );
 }

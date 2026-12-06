@@ -36,7 +36,7 @@ export function SiteLayout() {
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
-      {!homePage && <SiteNavigation />}
+      <SiteNavigation />
       <main
         className={
           homePage ? undefined : catalogPage ? "catalog-main" : "container"

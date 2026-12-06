@@ -55,17 +55,6 @@ h2 {
   font-weight: 800;
 }
 
-.event-section {
-  padding-block: clamp(2.25rem, 5vw, 4rem);
-}
-.section-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.6rem 1rem;
-}
-
 .empty-state,
 .route-page {
   padding: clamp(1.25rem, 5vw, 3rem);
@@ -84,16 +73,16 @@ button:focus-visible {
 }
 
 .catalog > h1,
-.lineup-section > .section-heading,
+.lineup-section > h1,
 .arc-controls [role="status"],
 .detail-description {
   color: var(--on-scene);
 }
 
-:is(.section-heading, .catalog-subpage-nav, .event-detail) > .text-link {
+:is(.catalog-subpage-nav, .event-detail) > .text-link {
   color: var(--on-scene-muted);
 }
 
-:is(.section-heading, .catalog-subpage-nav, .event-detail) > .text-link:hover {
+:is(.catalog-subpage-nav, .event-detail) > .text-link:hover {
   color: var(--on-scene);
 }

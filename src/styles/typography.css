@@ -48,6 +48,15 @@
     6px 8px 13px var(--heading-shadow);
 }
 
+:root[data-theme="light"] .display-heading.display-heading--page {
+  color: var(--raised-ink);
+  -webkit-text-stroke: 0;
+  text-shadow:
+    1px 1px #9b7bb9,
+    2px 2px #9b7bb9,
+    2px 4px 9px rgb(52 28 77 / 22%);
+}
+
 :root[data-theme="dark"] .display-heading.display-heading--page {
   --heading-edge: #7545a0;
   --heading-shadow: rgb(7 2 17 / 55%);

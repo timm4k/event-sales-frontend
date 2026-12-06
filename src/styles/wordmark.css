@@ -14,8 +14,7 @@
   text-decoration: none;
 }
 
-:root[data-theme="dark"] .wordmark,
-.ticket-header .wordmark {
+:root[data-theme="dark"] .wordmark {
   --wordmark-metal: #cf9bf5;
   --wordmark-edge: #6b388a;
   --wordmark-highlight: #fff0ff;
@@ -37,10 +36,6 @@
   padding-inline: 0.06em 0.12em;
   font-size: clamp(2.7rem, 4.4vw, 4.4rem);
   line-height: 0.94;
-}
-
-.ticket-header .wordmark-name {
-  font-size: clamp(2.55rem, 5.4vw, 6rem);
 }
 
 .wordmark-tagline {
