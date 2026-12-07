@@ -1,43 +1,35 @@
 import type { ReactNode } from "react";
-import type { Event } from "../data/events";
-
-const eventArtwork: Record<string, string> = {
-  "Autumn Jazz Night": "/images/jazz.jpg",
-  "Tech Conference 2027": "/images/technology.jpg",
-  "Food & Wine Expo": "/images/food.jpg",
-  "Open Air Cinema": "/images/cinema.jpg",
-  "Art Exhibition Opening": "/images/art.jpg",
-};
+import { FoilSurface } from "../../../effects/FoilSurface";
 
 export function EventArtwork({
-  event,
+  category,
   imageSrc,
   eager = false,
-  ticketBackdrop = false,
+  reflective = false,
   fallback,
 }: {
-  event: Pick<Event, "title" | "category">;
-  imageSrc?: string;
+  category: string;
+  imageSrc?: string | null;
   eager?: boolean;
-  ticketBackdrop?: boolean;
+  reflective?: boolean;
   fallback?: ReactNode;
 }) {
-  const image = imageSrc ?? eventArtwork[event.title];
-
   return (
     <>
       <div
         className={
-          !image && ticketBackdrop
-            ? "event-artwork event-poster-stock"
-            : "event-artwork"
+          imageSrc ? "event-artwork" : "event-artwork event-poster-stock"
         }
-        data-category={event.category}
+        data-category={category}
         aria-hidden="true"
       >
-        {image && <img src={image} alt="" loading={eager ? "eager" : "lazy"} />}
+        {imageSrc ? (
+          <img src={imageSrc} alt="" loading={eager ? "eager" : "lazy"} />
+        ) : (
+          reflective && <FoilSurface canvasEnabled={false} />
+        )}
       </div>
-      {!image && fallback}
+      {!imageSrc && fallback}
     </>
   );
 }

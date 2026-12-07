@@ -7,12 +7,12 @@
 .event-date-panel {
   border: 1px solid var(--line);
   border-radius: 0.8rem;
-  color: var(--raised-ink);
-  background: var(--raised-background);
-  box-shadow: var(--raised-shadow);
 }
 
 .event-date-picker > summary {
+  color: var(--raised-ink);
+  background: var(--raised-background);
+  box-shadow: var(--raised-shadow);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -47,9 +47,7 @@
   margin-top: 0.45rem;
   color: var(--ink);
   background: var(--card);
-  box-shadow:
-    0 5px 0 var(--line),
-    0 14px 28px rgb(22 9 38 / 32%);
+  box-shadow: var(--popup-shadow);
   padding: 0.6rem;
 }
 

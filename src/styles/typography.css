@@ -52,9 +52,14 @@
   color: var(--raised-ink);
   -webkit-text-stroke: 0;
   text-shadow:
+    var(--heading-highlight, 0 0 transparent),
     1px 1px #9b7bb9,
     2px 2px #9b7bb9,
     2px 4px 9px rgb(52 28 77 / 22%);
+}
+
+:root[data-theme="light"] .display-heading--highlight {
+  --heading-highlight: -0.6px -0.8px 0 rgb(248 231 255 / 65%);
 }
 
 :root[data-theme="dark"] .display-heading.display-heading--page {

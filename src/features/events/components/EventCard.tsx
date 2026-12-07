@@ -1,5 +1,3 @@
-import "../../../styles/events/event-ticket.css";
-import { FoilSurface } from "../../../effects/FoilSurface";
 import { CatalogIcon } from "./CatalogIcon";
 import { Link } from "react-router";
 import { EventArtwork } from "./EventArtwork";
@@ -9,31 +7,28 @@ import { eventPath, type Event } from "../data/events";
 export function EventCard({
   event,
   favorite,
+  expired = false,
   onFavorite,
 }: {
   event: Event;
   favorite?: boolean;
+  expired?: boolean;
   onFavorite?: () => void;
 }) {
   return (
-    <article className="event-card event-card--ticket">
+    <article
+      className={`event-card event-card--ticket${expired ? " event-card--expired" : ""}`}
+    >
       <Link
-        className="event-card-link"
+        className="event-card-link event-ticket-face"
         to={eventPath(event.id)}
         aria-label={event.title}
       >
         <div className="card-cover">
           <EventArtwork
-            event={event}
-            fallback={
-              <div
-                className="event-poster-stock"
-                data-category={event.category}
-                aria-hidden="true"
-              >
-                <FoilSurface canvasEnabled={false} />
-              </div>
-            }
+            category={event.category}
+            imageSrc={event.imageUrl}
+            reflective
           />
         </div>
         <div className="card-content">

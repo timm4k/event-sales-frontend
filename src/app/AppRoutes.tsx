@@ -1,4 +1,5 @@
-import { Link, Navigate, Route, Routes } from "react-router";
+import { AllEventsLink } from "../features/events/components/AllEventsLink";
+import { Navigate, Route, Routes } from "react-router";
 import { AuthenticatedContext } from "../features/auth/AuthSessionContext";
 import { SiteLayout } from "./SiteLayout";
 import { HomePage } from "../pages/HomePage";
@@ -12,7 +13,9 @@ function RoutePage({ title }: { title: string }) {
   return (
     <section className="route-page">
       <h1>{title}</h1>
-      <Link to="/">Back to home</Link>
+      <div className="catalog-subpage-nav">
+        <AllEventsLink />
+      </div>
     </section>
   );
 }

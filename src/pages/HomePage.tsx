@@ -1,3 +1,4 @@
+import { FoilSurface } from "../effects/FoilSurface";
 import { EventArc } from "../features/events/components/EventArc";
 import { CatalogJump } from "../features/events/components/CatalogJump";
 import { events, upcomingEvents } from "../features/events/data/events";
@@ -7,7 +8,11 @@ export function HomePage() {
 
   return (
     <section className="lineup-section" aria-labelledby="discover-title">
-      <h1 id="discover-title" className="display-heading display-heading--page">
+      <FoilSurface className="lineup-foil" />
+      <h1
+        id="discover-title"
+        className="display-heading display-heading--page display-heading--highlight"
+      >
         Explore the lineup
       </h1>
       {lineup.length ? (

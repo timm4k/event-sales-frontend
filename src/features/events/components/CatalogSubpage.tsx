@@ -1,6 +1,5 @@
+import { AllEventsLink } from "./AllEventsLink";
 import type { ReactNode } from "react";
-import { Link } from "react-router";
-import { CatalogDock } from "./CatalogDock";
 
 export function CatalogSubpage({
   title,
@@ -14,14 +13,14 @@ export function CatalogSubpage({
       className="catalog catalog-subpage"
       aria-labelledby="catalog-title"
     >
-      <h1 id="catalog-title" className="display-heading display-heading--page">
+      <h1
+        id="catalog-title"
+        className="display-heading display-heading--page display-heading--highlight"
+      >
         {title}
       </h1>
       <div className="catalog-subpage-nav">
-        <Link className="text-link" to="/events">
-          <span aria-hidden="true">←</span> All events
-        </Link>
-        <CatalogDock />
+        <AllEventsLink />
       </div>
       {children}
     </section>

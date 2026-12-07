@@ -105,7 +105,6 @@ export function GnomonBackground() {
       const time = gl.getUniformLocation(program, "iTime");
       const mouse = gl.getUniformLocation(program, "iMouse");
       const lag = gl.getUniformLocation(program, "iLag");
-      const tail = gl.getUniformLocation(program, "iTail");
       const energyUniform = gl.getUniformLocation(program, "iEnergy");
       const introUniform = gl.getUniformLocation(program, "iIntro");
       const target = [0, 0];
@@ -168,7 +167,6 @@ export function GnomonBackground() {
           reduced.matches ? 0 : head[1],
         );
         gl!.uniform2f(lag, middle[0], middle[1]);
-        gl!.uniform2f(tail, end[0], end[1]);
         gl!.drawArrays(gl!.TRIANGLES, 0, 3);
         if (!canvas.hasAttribute("data-ready"))
           canvas.setAttribute("data-ready", "");

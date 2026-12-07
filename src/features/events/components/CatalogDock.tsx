@@ -4,7 +4,7 @@ import { CatalogIcon } from "./CatalogIcon";
 
 const destinations = [
   { path: "/events/expired", label: "Expired events", icon: "history" },
-  { path: "/my-tickets", label: "My tickets", icon: "ticket" },
+  { path: "/", label: "Home", icon: "home" },
 ] as const;
 
 export function CatalogDock() {
@@ -18,9 +18,10 @@ export function CatalogDock() {
 
   return (
     <nav className="catalog-dock" aria-label="Catalog shortcuts">
-      <Link className="dock-button" to="/" aria-label="Home" title="Home">
-        <CatalogIcon name="home" />
-      </Link>
+      <NavLink className="dock-button" to="/events/new" end>
+        <CatalogIcon name="plus" />
+        <span>Add event</span>
+      </NavLink>
       <Link
         className="dock-button"
         to={{ pathname: "/events", search: nextSearch.toString() }}
@@ -29,17 +30,11 @@ export function CatalogDock() {
         aria-current={favoritesOnly ? "page" : undefined}
       >
         <CatalogIcon name="heart" />
-        {isCatalog && <span className="dock-label">Favorites</span>}
+        <span>Favorites</span>
       </Link>
-      <NavLink
-        className="dock-button"
-        to="/events/new"
-        end
-        aria-label="Add New"
-        title="Add New"
-      >
-        <CatalogIcon name="plus" />
-        {isCatalog && <span className="dock-label">Add event</span>}
+      <NavLink className="dock-button" to="/my-tickets" end>
+        <CatalogIcon name="ticket" />
+        <span>My tickets</span>
       </NavLink>
       <Link
         className="dock-button"
@@ -50,19 +45,45 @@ export function CatalogDock() {
         aria-haspopup="dialog"
       >
         <CatalogIcon name="profile" />
+        <span>Profile</span>
       </Link>
-      {destinations.map(({ path, label, icon }) => (
-        <NavLink
-          className="dock-button"
-          key={path}
-          to={path}
-          end
-          title={label}
-          aria-label={label}
-        >
-          <CatalogIcon name={icon} />
-        </NavLink>
-      ))}
+      <details
+        className="dock-more"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget))
+            event.currentTarget.open = false;
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || !event.currentTarget.open) return;
+          event.preventDefault();
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector("summary")?.focus();
+        }}
+      >
+        <summary className="dock-button">
+          <CatalogIcon name="more" />
+          <span>More</span>
+        </summary>
+        <div className="dock-more-links">
+          {destinations.map(({ path, label, icon }) => (
+            <NavLink
+              className="dock-button"
+              key={path}
+              to={path}
+              end
+              onClick={(event) => {
+                const disclosure = event.currentTarget.closest("details");
+                const summary = disclosure?.querySelector("summary");
+                summary?.focus();
+                if (disclosure) disclosure.open = false;
+              }}
+            >
+              <CatalogIcon name={icon} />
+              <span>{label}</span>
+            </NavLink>
+          ))}
+        </div>
+      </details>
     </nav>
   );
 }

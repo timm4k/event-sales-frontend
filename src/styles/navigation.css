@@ -1,5 +1,5 @@
 .header-content,
-nav {
+.site-header nav {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -12,10 +12,7 @@ nav {
   padding-block: 0.4rem;
 }
 
-nav {
-  gap: 0.25rem;
-}
-nav a {
+.site-header nav a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -26,10 +23,6 @@ nav a {
   font-weight: 650;
 }
 
-nav a:hover,
-nav a[aria-current="page"] {
-  background: var(--lavender);
-}
 .site-header {
   color: var(--on-scene);
 }

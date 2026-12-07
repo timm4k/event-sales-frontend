@@ -50,8 +50,13 @@ export function TicketTransition({ onFinish }: { onFinish: () => void }) {
       y += (cursorY - y) * 0.12;
 
       if (renderer) {
-        const mode = renderer.draw(progress, x, y) ? "webgl" : "css";
-        if (stage.dataset.renderer !== mode) stage.dataset.renderer = mode;
+        if (renderer.draw(progress, x, y)) {
+          if (stage.dataset.renderer !== "webgl") stage.dataset.renderer = "webgl";
+        } else {
+          renderer.dispose();
+          renderer = null;
+          stage.dataset.renderer = "css";
+        }
       }
       if (progress < 1 && renderer) frame = requestAnimationFrame(draw);
     };

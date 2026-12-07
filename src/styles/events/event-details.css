@@ -9,7 +9,7 @@
 .event-detail {
   padding-block: 1rem clamp(2.25rem, 5vw, 4rem);
 }
-.back-link {
+.event-detail > .all-events-link {
   margin-bottom: 0.55rem;
 }
 .detail-content {

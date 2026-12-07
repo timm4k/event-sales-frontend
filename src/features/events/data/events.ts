@@ -9,6 +9,7 @@ export type Event = {
   location: string;
   beginAt: string;
   organizers: string[];
+  imageUrl?: string | null;
 };
 
 export const events: readonly Event[] = eventRecords;

@@ -1,6 +1,6 @@
-import { FoilSurface } from "../../effects/FoilSurface";
+import { FoilSurface } from "../../../effects/FoilSurface";
 
-export function TicketVisual({ title }: { title: string }) {
+export function EventDetailTicket({ title }: { title: string }) {
   return (
     <div className="ticket-visual" aria-hidden="true">
       <FoilSurface className="ticket-preview-stock" />

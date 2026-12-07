@@ -3,7 +3,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 0.6rem 1.1rem;
-  margin-top: 1.25rem;
+  margin-top: 0.15rem;
 }
 
 .workspace-actions p {
@@ -66,10 +66,6 @@
 .workspace-field textarea:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
-}
-
-.workspace-form .workspace-actions {
-  margin-top: 0.15rem;
 }
 
 @media (max-width: 46rem) {

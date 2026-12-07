@@ -88,8 +88,11 @@ export function AuthForm({
       required: true,
       "aria-invalid": errors[field] ? true : undefined,
       "aria-describedby": errors[field] ? `${field}-error` : undefined,
-      onBlur: (event: FormEvent<HTMLInputElement>) =>
-        checkField(field, event.currentTarget.form),
+      onBlur:
+        field === "email"
+          ? undefined
+          : (event: FormEvent<HTMLInputElement>) =>
+              checkField(field, event.currentTarget.form),
       onChange: (event: FormEvent<HTMLInputElement>) => {
         setValidated(false);
         if (errors[field] || (field === "password" && errors.confirmPassword)) {

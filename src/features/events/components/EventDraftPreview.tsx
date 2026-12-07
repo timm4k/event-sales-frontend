@@ -25,40 +25,42 @@ export function EventDraftPreview({ draft }: { draft: EventDraft }) {
       <h2 id="draft-preview-title" className="display-heading">
         Preview
       </h2>
-      <article className="event-card draft-preview-card">
-        <div className="card-cover">
-          <EventArtwork event={draft} imageSrc={draft.photo} />
-          {draft.category && (
-            <span className="category-tag">{draft.category}</span>
-          )}
-        </div>
-        <div className="draft-preview-copy">
-          <FoilSurface />
-          <div className="card-content">
-            {dateTime ? (
-              <time dateTime={dateTime}>
-                {previewDate.format(new Date(dateTime + "Z"))}
-              </time>
-            ) : (
-              <p>Date and time</p>
+      <article className="event-card event-card--ticket draft-preview-card">
+        <div className="event-ticket-face">
+          <div className="card-cover">
+            <EventArtwork category={draft.category} imageSrc={draft.photo} />
+            {draft.category && (
+              <span className="category-tag">{draft.category}</span>
             )}
-            <h3 className="display-heading">
-              {draft.title.trim() || "Event name"}
-            </h3>
-            <p>{draft.location.trim() || "Location"}</p>
           </div>
-          <div className="draft-preview-details">
-            <h4 className="display-heading">About the event</h4>
-            <p>
-              {draft.description.trim() ||
-                "Your event description will appear here."}
-            </p>
-            {organizers.length > 0 && (
-              <>
-                <h4 className="display-heading">Organizers</h4>
-                <p>{organizers.join(", ")}</p>
-              </>
-            )}
+          <div className="card-content draft-preview-copy">
+            <FoilSurface />
+            <div className="draft-preview-summary">
+              {dateTime ? (
+                <time dateTime={dateTime}>
+                  {previewDate.format(new Date(dateTime + "Z"))}
+                </time>
+              ) : (
+                <p>Date and time</p>
+              )}
+              <h3 className="display-heading">
+                {draft.title.trim() || "Event name"}
+              </h3>
+              <p>{draft.location.trim() || "Location"}</p>
+            </div>
+            <div className="draft-preview-details">
+              <h4 className="display-heading">About the event</h4>
+              <p>
+                {draft.description.trim() ||
+                  "Your event description will appear here."}
+              </p>
+              {organizers.length > 0 && (
+                <>
+                  <h4 className="display-heading">Organizers</h4>
+                  <p>{organizers.join(", ")}</p>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </article>

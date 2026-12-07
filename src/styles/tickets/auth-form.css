@@ -17,7 +17,7 @@
   min-height: 44px;
   padding: 0;
   border: 0;
-  color: #f6f987;
+  color: var(--yellow);
   background: transparent;
   font: inherit;
   font-weight: 700;
@@ -55,7 +55,7 @@
 }
 
 .auth-ticket :is(a, button, input):focus-visible {
-  outline-color: #f6f987;
+  outline-color: var(--yellow);
 }
 
 .auth-password {
@@ -104,7 +104,7 @@
   width: 100%;
   border: 0;
   color: #241038;
-  background: #f6f987;
+  background: var(--yellow);
   font: inherit;
   font-weight: 750;
   cursor: pointer;

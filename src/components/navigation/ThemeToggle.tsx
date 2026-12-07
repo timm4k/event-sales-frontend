@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 type Theme = "light" | "dark";
-const themeChange = "tiqora-theme-change";
 
 function initialTheme(): Theme {
   const active = document.documentElement.dataset.theme;
@@ -15,15 +14,6 @@ export function ThemeToggle() {
   const [theme, setTheme] = useState(initialTheme);
   const nextTheme = theme === "dark" ? "light" : "dark";
 
-  useEffect(() => {
-    function syncTheme() {
-      setTheme(initialTheme());
-    }
-
-    window.addEventListener(themeChange, syncTheme);
-    return () => window.removeEventListener(themeChange, syncTheme);
-  }, []);
-
   function changeTheme() {
     document.documentElement.dataset.theme = nextTheme;
     try {
@@ -31,7 +21,7 @@ export function ThemeToggle() {
     } catch {
       // current tab can still switch themes
     }
-    window.dispatchEvent(new Event(themeChange));
+    setTheme(nextTheme);
   }
 
   return (

@@ -6,6 +6,7 @@
   --action-ink: #211337;
   --radius: 1.35rem;
   --select-arrow: "▾";
+  --popup-shadow: 0 5px 0 var(--line), 0 14px 28px rgb(22 9 38 / 32%);
   --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.32' filter='url(%23grain)'/%3E%3C/svg%3E");
   color-scheme: light;
   color: #211337;

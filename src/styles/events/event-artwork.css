@@ -40,23 +40,6 @@
   --poster-end: #ad43d1;
 }
 
-.event-artwork::before {
-  position: absolute;
-  content: "";
-  width: 75%;
-  aspect-ratio: 1;
-  top: -30%;
-  right: -4%;
-  transform: rotate(-27deg);
-  border-radius: 38% 62% 56% 44%;
-  background: repeating-radial-gradient(
-    ellipse at center,
-    transparent 0 8%,
-    rgb(255 255 255 / 45%) 8.3% 8.8%,
-    transparent 9.2% 15%
-  );
-}
-
 .event-artwork img {
   position: relative;
   display: block;
@@ -85,8 +68,4 @@
 .event-poster-stock:is([data-category="Technology"], [data-category="Gaming"]) {
   --poster-start: #c9a6f0;
   --poster-end: #7542ad;
-}
-
-.event-artwork.event-poster-stock::before {
-  content: none;
 }

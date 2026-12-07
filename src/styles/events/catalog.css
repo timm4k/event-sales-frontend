@@ -6,6 +6,7 @@
   font-size: clamp(2.65rem, 6vw, 5rem);
 }
 .catalog-main {
+  padding-block-end: var(--dock-clearance);
   width: calc(100% - 2 * clamp(1rem, 3.25vw, 4rem));
   margin-inline: auto;
 }
@@ -13,5 +14,49 @@
 @media (min-width: 90rem) {
   .catalog-main .event-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.catalog-category {
+  min-height: 56px;
+  max-width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.95rem;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+@supports (appearance: base-select) {
+  .catalog-category,
+  .catalog-category::picker(select) {
+    appearance: base-select;
+  }
+
+  .catalog-category::picker(select) {
+    margin-block-start: 8px;
+    padding: 0.35rem;
+    border: 1px solid var(--line);
+    border-radius: 0.95rem;
+    color: var(--ink);
+    background: var(--card);
+    box-shadow: var(--popup-shadow);
+  }
+
+  .catalog-category option {
+    min-height: 44px;
+    padding: 0.45rem 0.7rem;
+    border-radius: 0.55rem;
+  }
+
+  .catalog-category option:is(:checked, :focus-visible, :hover) {
+    color: var(--accent);
+    background: var(--lavender);
+  }
+
+  .catalog-category::picker-icon {
+    content: var(--select-arrow);
+    color: var(--accent);
   }
 }

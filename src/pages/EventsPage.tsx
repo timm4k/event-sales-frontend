@@ -1,7 +1,8 @@
+import { AllEventsLink } from "../features/events/components/AllEventsLink";
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
+import { CatalogEmptyState } from "../features/events/components/CatalogEmptyState";
 import { CatalogIcon } from "../features/events/components/CatalogIcon";
-import { CatalogDock } from "../features/events/components/CatalogDock";
 import { EventCard } from "../features/events/components/EventCard";
 import { isUpcoming } from "../features/events/data/eventDates";
 import {
@@ -79,49 +80,57 @@ export function EventsPage({ expiredOnly = false }: { expiredOnly?: boolean }) {
       ? favorites.filter((favorite) => favorite !== id)
       : [...favorites, id];
     setFavorites(next);
-    localStorage.setItem(favoritesKey, JSON.stringify(next));
+    try {
+      localStorage.setItem(favoritesKey, JSON.stringify(next));
+    } catch {
+      // Keep favorites usable in this tab when storage is unavailable.
+    }
   }
 
   return (
     <section className="catalog catalog-browser">
-      <h1 className="display-heading display-heading--page">{title}</h1>
-      <div className="catalog-toolbar">
-        <div className="catalog-filters">
-          <div className="catalog-search-field">
-            <CatalogIcon name="search" />
-            <input
-              className="catalog-search"
-              type="search"
-              aria-label="Search events"
-              placeholder="Search events or cities"
-              value={query}
-              onChange={(event) =>
-                setSearchParams(filterParams("q", event.target.value), {
-                  replace: true,
-                })
-              }
-            />
-          </div>
-          <select
-            className="catalog-category"
-            aria-label="Event category"
-            value={category}
+      <h1
+        className={`display-heading display-heading--page${expiredOnly || favoritesOnly ? " display-heading--highlight" : ""}`}
+      >
+        {title}
+      </h1>
+      <div className="catalog-subpage-nav">
+        <AllEventsLink />
+      </div>
+      <div className="catalog-filters">
+        <div className="catalog-search-field">
+          <CatalogIcon name="search" />
+          <input
+            className="catalog-search"
+            type="search"
+            aria-label="Search events"
+            placeholder="Search events or cities"
+            value={query}
             onChange={(event) =>
-              setSearchParams(filterParams("category", event.target.value))
+              setSearchParams(filterParams("q", event.target.value), {
+                replace: true,
+              })
             }
-          >
-            <option value="">All categories</option>
-            {category && !categories.includes(category) && (
-              <option value={category}>{category}</option>
-            )}
-            {categories.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
+          />
         </div>
-        <CatalogDock />
+        <select
+          className="catalog-category"
+          aria-label="Event category"
+          value={category}
+          onChange={(event) =>
+            setSearchParams(filterParams("category", event.target.value))
+          }
+        >
+          <option value="">All categories</option>
+          {category && !categories.includes(category) && (
+            <option value={category}>{category}</option>
+          )}
+          {categories.map((item) => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </select>
       </div>
       <p className="catalog-results" role="status">
         {matchingEvents.length}{" "}
@@ -133,18 +142,19 @@ export function EventsPage({ expiredOnly = false }: { expiredOnly?: boolean }) {
             <EventCard
               key={event.id}
               event={event}
+              expired={expiredOnly}
               favorite={favorites.includes(event.id)}
               onFavorite={() => toggleFavorite(event.id)}
             />
           ))}
         </div>
       ) : (
-        <div className="empty-state">
-          <h2 className="display-heading">{emptyMessage}</h2>
-          <Link className="text-link" to={emptyLink}>
-            {showBrowseLink ? "Browse events" : "Clear filters"}
-          </Link>
-        </div>
+        <CatalogEmptyState
+          title={emptyMessage}
+          icon={expiredOnly ? "history" : favoritesOnly ? "heart" : "search"}
+          to={emptyLink}
+          actionLabel={showBrowseLink ? "Browse events" : "Clear filters"}
+        />
       )}
     </section>
   );

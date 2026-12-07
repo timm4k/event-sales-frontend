@@ -9,7 +9,7 @@
     drop-shadow(0 0 12px color-mix(in srgb, var(--accent) 20%, transparent));
 }
 
-.event-card--ticket .event-card-link {
+.event-card--ticket .event-ticket-face {
   display: grid;
   --ticket-cover-height: 62.5cqi;
   grid-template-columns: minmax(0, 1fr);
@@ -51,7 +51,58 @@
   mask-composite: intersect;
 }
 
-.event-arc .event-card--ticket .event-card-link {
+.event-card--expired .event-ticket-face {
+  --tear-depth: clamp(3.5rem, 29cqi, 7.25rem);
+  --tear-seam: var(--ticket-cover-height);
+  --tear-edge:
+    calc(100% - var(--tear-depth)) calc(var(--tear-seam) - 0.12rem),
+    calc(100% - 0.81 * var(--tear-depth)) calc(var(--tear-seam) + 0.22rem),
+    calc(100% - 0.7 * var(--tear-depth)) calc(var(--tear-seam) + 0.15rem),
+    calc(100% - 0.57 * var(--tear-depth)) calc(var(--tear-seam) + 0.47rem),
+    calc(100% - 0.43 * var(--tear-depth)) calc(var(--tear-seam) + 0.36rem),
+    calc(100% - 0.26 * var(--tear-depth)) calc(var(--tear-seam) + 0.67rem),
+    calc(100% - 0.14 * var(--tear-depth)) calc(var(--tear-seam) + 0.58rem),
+    100% calc(var(--tear-seam) + 0.95rem);
+  position: relative;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(var(--tear-seam) - 1.2rem),
+    calc(100% - 0.22 * var(--tear-depth)) calc(var(--tear-seam) - 0.77rem),
+    calc(100% - 0.35 * var(--tear-depth)) calc(var(--tear-seam) - 0.9rem),
+    calc(100% - 0.51 * var(--tear-depth)) calc(var(--tear-seam) - 0.48rem),
+    calc(100% - 0.67 * var(--tear-depth)) calc(var(--tear-seam) - 0.56rem),
+    var(--tear-edge),
+    100% 100%,
+    0 100%
+  );
+}
+
+.event-card--expired .event-ticket-face::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      107deg,
+      rgb(255 241 255 / 50%) 0 1px,
+      transparent 1px 3px
+    ),
+    linear-gradient(90deg, #efe0ff, #b58bdb);
+  background-size: var(--tear-depth) 100%;
+  background-position: right;
+  background-repeat: no-repeat;
+  clip-path: polygon(
+    var(--tear-edge),
+    100% calc(var(--tear-seam) + 1.18rem),
+    calc(100% - 0.27 * var(--tear-depth)) calc(var(--tear-seam) + 0.92rem),
+    calc(100% - 0.56 * var(--tear-depth)) calc(var(--tear-seam) + 0.64rem),
+    calc(100% - var(--tear-depth)) calc(var(--tear-seam) - 0.12rem)
+  );
+  content: "";
+}
+
+.event-arc .event-card--ticket .event-ticket-face {
   --ticket-cover-height: 74cqi;
   min-height: 116cqi;
 }
@@ -78,10 +129,6 @@
     inset 0 2px rgb(255 238 255 / 38%),
     inset 1px 0 rgb(245 217 255 / 25%);
   content: "";
-}
-
-.event-card--ticket .event-artwork:has(img)::before {
-  content: none;
 }
 
 .event-card--ticket .card-content {
@@ -137,16 +184,27 @@
 }
 
 .event-card--ticket .card-favorite {
+  position: absolute;
   inset: 0.7rem auto auto 0.7rem;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid rgb(255 238 255 / 50%);
   border-radius: 50%;
   color: #fff4ff;
   background: rgb(29 14 47 / 88%);
+  cursor: pointer;
 }
 
-.event-card--ticket .card-favorite[aria-pressed="true"] {
+.event-card--ticket .card-favorite:is(:hover, [aria-pressed="true"]) {
   color: #ffc2e1;
+  background: #412052;
 }
 
+.card-favorite[aria-pressed="true"] svg {
+  fill: currentColor;
+}
 @media (max-width: 36rem) {
   .event-card--ticket .card-content h2 {
     font-size: 1.35rem;

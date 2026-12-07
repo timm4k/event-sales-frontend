@@ -26,3 +26,11 @@
 .text-link:hover {
   color: var(--ink);
 }
+
+.text-link.all-events-link {
+  color: var(--on-scene-muted);
+}
+
+.text-link.all-events-link:hover {
+  color: var(--on-scene);
+}

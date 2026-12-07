@@ -7,6 +7,7 @@ import {
 } from "../features/auth/authLocation";
 import { useEffect } from "react";
 import { Outlet, useLocation, useSearchParams } from "react-router";
+import { CatalogDock } from "../features/events/components/CatalogDock";
 import { BackToTop } from "../components/navigation/BackToTop";
 import { SiteNavigation } from "../components/navigation/SiteNavigation";
 
@@ -44,6 +45,7 @@ export function SiteLayout() {
         id="main-content"
         tabIndex={-1}
       >
+        {catalogPage && <CatalogDock />}
         <Outlet />
       </main>
       <BackToTop />

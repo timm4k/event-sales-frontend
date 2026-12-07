@@ -6,6 +6,7 @@
 @import "./wordmark.css";
 @import "./events/event-artwork.css";
 @import "./events/event-cards.css";
+@import "./events/event-ticket.css";
 @import "./events/catalog.css";
 @import "./events/event-details.css";
 @import "./events/event-gallery.css";
@@ -13,7 +14,7 @@
 @import "./tickets/auth.css";
 @import "./tickets/auth-form.css";
 @import "./effects/foil.css";
-@import "./tickets/detail-ticket.css";
+@import "./events/event-detail-ticket.css";
 @import "./events/catalog-dock.css";
 @import "./effects/gnomon.css";
 @import "./events/catalog-subpages.css";

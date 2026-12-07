@@ -1,5 +1,6 @@
-import { TicketVisual } from "../components/tickets/TicketVisual";
-import { Link, useParams } from "react-router";
+import { AllEventsLink } from "../features/events/components/AllEventsLink";
+import { EventDetailTicket } from "../features/events/components/EventDetailTicket";
+import { useParams } from "react-router";
 import { EventArtwork } from "../features/events/components/EventArtwork";
 import { formatEventDate } from "../features/events/data/eventDates";
 import { events } from "../features/events/data/events";
@@ -10,17 +11,15 @@ export function EventDetailsPage() {
 
   return (
     <section className="event-detail">
-      <Link className="text-link back-link" to="/events">
-        <span aria-hidden="true">←</span> Back to events
-      </Link>
+      <AllEventsLink />
       {event ? (
         <>
           <div className="detail-cover">
             <EventArtwork
-              event={event}
+              category={event.category}
+              imageSrc={event.imageUrl}
               eager
-              ticketBackdrop
-              fallback={<TicketVisual title={event.title} />}
+              fallback={<EventDetailTicket title={event.title} />}
             />
           </div>
           <div className="detail-content">

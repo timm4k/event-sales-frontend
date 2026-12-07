@@ -78,11 +78,3 @@ button:focus-visible {
 .detail-description {
   color: var(--on-scene);
 }
-
-:is(.catalog-subpage-nav, .event-detail) > .text-link {
-  color: var(--on-scene-muted);
-}
-
-:is(.catalog-subpage-nav, .event-detail) > .text-link:hover {
-  color: var(--on-scene);
-}

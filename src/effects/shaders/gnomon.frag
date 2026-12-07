@@ -1,7 +1,7 @@
 #version 300 es
 precision highp float;
 out vec4 fragColor;
-uniform vec2 iResolution, iMouse, iLag, iTail;
+uniform vec2 iResolution, iMouse, iLag;
 uniform float iTime, iEnergy, iIntro;
 uniform vec3 uBgColor, uColorA, uColorB, uColorC, uColorD;
 uniform float uScale, uSpeed, uAngle, uSweep, uDrift;
@@ -75,8 +75,10 @@ void main() {
   vec2 edge = abs(gl_FragCoord.xy / iResolution * 2.0 - 1.0);
   color *= 1.0 - uEdgeCrush * smoothstep(0.35, 1.0, max(edge.x, edge.y));
   color *= 1.0 - uVignette * dot(uv, uv);
-  float luminance = clamp(dot(color, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
-  color += houseGrain(gl_FragCoord.xy) * uGrain * mix(1.0, 4.0 * luminance * (1.0 - luminance), 0.6);
+  if (uGrain > 0.0) {
+    float luminance = clamp(dot(color, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
+    color += houseGrain(gl_FragCoord.xy) * uGrain * mix(1.0, 4.0 * luminance * (1.0 - luminance), 0.6);
+  }
   color += (hash1(gl_FragCoord.xy) + hash1(gl_FragCoord.xy + 17.0) - 1.0) / 255.0 * uDither;
   fragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
 }
