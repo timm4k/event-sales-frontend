@@ -5,7 +5,7 @@ import {
   readAuthMode,
   type AuthMode,
 } from "../features/auth/authLocation";
-import { useEffect } from "react";
+import { usePageScroll } from "./usePageScroll";
 import { Outlet, useLocation, useSearchParams } from "react-router";
 import { CatalogDock } from "../features/events/components/CatalogDock";
 import { BackToTop } from "../components/navigation/BackToTop";
@@ -13,15 +13,19 @@ import { SiteNavigation } from "../components/navigation/SiteNavigation";
 
 export function SiteLayout() {
   const { pathname } = useLocation();
+  const route = pathname.replace(/\/$/, "");
   const homePage = pathname === "/";
-  const catalogPage = [
+  const showBackToTop = [
     "/events",
-    "/events/new",
     "/events/my",
     "/my-tickets",
-    "/profile",
     "/events/expired",
-  ].includes(pathname.replace(/\/$/, ""));
+  ].includes(route);
+  const catalogPage =
+    showBackToTop ||
+    /^\/events\/[^/]+\/edit$/.test(route) ||
+    route === "/events/new" ||
+    route === "/profile";
   const [params, setParams] = useSearchParams();
   const mode = readAuthMode(params);
 
@@ -29,9 +33,7 @@ export function SiteLayout() {
     setParams(authSearchParams(params, nextMode), { replace: true });
   }
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+  usePageScroll(pathname);
 
   return (
     <>
@@ -50,7 +52,7 @@ export function SiteLayout() {
         {catalogPage && <CatalogDock />}
         <Outlet />
       </main>
-      <BackToTop />
+      {showBackToTop && <BackToTop />}
       {mode && (
         <AuthDialog
           mode={mode}

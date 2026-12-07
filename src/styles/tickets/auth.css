@@ -150,3 +150,49 @@
     #28173c
   );
 }
+
+.ticket-dialog--compact {
+  width: min(calc(100% - 1.5rem), 36rem);
+}
+
+.ticket-dialog--compact .auth-ticket {
+  min-height: 0;
+}
+
+.ticket-confirm-content {
+  padding: clamp(1.15rem, 5vw, 2.8rem);
+  padding-block-start: 3rem;
+  min-width: 0;
+}
+
+.ticket-confirm-content h2 {
+  font-size: clamp(1.8rem, 5vw, 3rem);
+}
+
+.ticket-confirm-content p {
+  margin-block-start: 0.8rem;
+}
+
+.ticket-confirm-error {
+  color: var(--auth-error);
+}
+
+.ticket-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-block-start: 1.25rem;
+}
+
+.ticket-confirm-actions button {
+  min-height: 44px;
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ticket-confirm-actions button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}

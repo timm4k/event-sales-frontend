@@ -10,7 +10,8 @@ const profileLinks = [
 ] as const;
 
 export function ProfilePage() {
-  const { accessToken } = useContext(AuthSessionContext);
+  const { accessToken, restoring } = useContext(AuthSessionContext);
+  if (restoring) return <p role="status">Restoring your session…</p>;
   if (!accessToken) return <Navigate to="/events?auth=login" replace />;
 
   return (
@@ -18,9 +19,13 @@ export function ProfilePage() {
       <div className="profile-links">
         {profileLinks.map(({ path, label, icon }) => (
           <Link className="profile-link" to={path} key={path}>
-            <span className="workspace-emblem"><CatalogIcon name={icon} /></span>
+            <span className="workspace-emblem">
+              <CatalogIcon name={icon} />
+            </span>
             <span>{label}</span>
-            <span className="profile-link-arrow" aria-hidden="true">↗</span>
+            <span className="profile-link-arrow" aria-hidden="true">
+              ↗
+            </span>
           </Link>
         ))}
       </div>

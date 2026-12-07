@@ -3,7 +3,7 @@
   src: url("/fonts/playball-latin.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
@@ -11,17 +11,17 @@
   src: url("/fonts/lobster-latin.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
+  font-display: block;
 }
 
 .brand-script {
-  font-family: "Playball", "Segoe Script", cursive;
+  font-family: "Playball", cursive;
   font-weight: 400;
   letter-spacing: 0;
 }
 
 .display-heading {
-  font-family: "Lobster", "Segoe Script", cursive;
+  font-family: "Lobster", cursive;
   font-style: normal;
   font-weight: 400;
   line-height: 1.12;

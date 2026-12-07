@@ -1,0 +1,162 @@
+.orders-list {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.order-panel {
+  padding: clamp(1.25rem, 3.6vw, 3rem);
+}
+
+.order-heading,
+.order-footer,
+.order-lines > li,
+.order-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.65rem 1.25rem;
+}
+
+.order-status {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  color: var(--accent);
+  background: var(--card);
+}
+
+.order-lines {
+  padding: 0;
+  margin-block: 1rem;
+  list-style: none;
+}
+
+.order-lines > li {
+  padding-block: 0.8rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.order-note {
+  display: block;
+  margin-block-start: 0.7rem;
+  color: var(--muted);
+}
+
+.order-form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-block-start: 1rem;
+}
+
+.order-form label {
+  display: grid;
+  max-width: 100%;
+  gap: 0.35rem;
+  font-weight: 650;
+}
+
+.order-form :is(input, select) {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  color: var(--ink);
+  background: var(--card);
+  font: inherit;
+}
+
+.order-form input {
+  width: 6rem;
+}
+
+.order-form small {
+  align-self: center;
+  color: var(--muted);
+}
+
+.order-error,
+.workspace-panel .order-error {
+  color: var(--danger);
+  font-weight: 650;
+}
+
+.order-form .order-error {
+  flex-basis: 100%;
+}
+
+.order-panel button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.booking-contact {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  flex-basis: 100%;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+}
+
+.booking-contact legend {
+  padding-inline: 0.35rem;
+  font-weight: 750;
+}
+
+.booking-contact input {
+  width: 100%;
+}
+
+.booking-contact small {
+  grid-column: 1 / -1;
+}
+
+.ticket-offer-editor {
+  width: 100%;
+}
+
+.ticket-offer-editor summary {
+  width: fit-content;
+}
+
+.order-panel :is(p, li) {
+  overflow-wrap: anywhere;
+}
+
+.preorder-unavailable {
+  margin-block-start: 1rem;
+  cursor: not-allowed;
+}
+
+.preorder-panel {
+  margin-block-start: clamp(1rem, 2.4vw, 1.75rem);
+}
+
+.catalog-filters--three {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+@media (max-width: 36rem) {
+  .catalog-filters--three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: auto;
+  }
+
+  .catalog-filters--three .catalog-search-field {
+    grid-column: 1 / -1;
+    border-block-end: 1px solid var(--line);
+  }
+
+  .catalog-filters--three .catalog-category:first-of-type {
+    max-width: none;
+    width: 100%;
+    border-inline-start: 0;
+  }
+}

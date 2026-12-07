@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useAuthSession } from "../features/auth/useAuthSession";
 import { AllEventsLink } from "../features/events/components/AllEventsLink";
 import { Navigate, Route, Routes } from "react-router";
 import { AuthSessionContext } from "../features/auth/AuthSessionContext";
@@ -7,7 +7,7 @@ import { HomePage } from "../pages/HomePage";
 import { EventsPage } from "../pages/EventsPage";
 import { EventDetailsPage } from "../pages/EventDetailsPage";
 
-import { AddEventPage } from "../pages/AddEventPage";
+import { AddEventPage, EditEventPage } from "../pages/AddEventPage";
 import { MyTicketsPage } from "../pages/MyTicketsPage";
 import { MyEventsPage } from "../pages/MyEventsPage";
 import { ProfilePage } from "../pages/ProfilePage";
@@ -24,9 +24,9 @@ function RoutePage({ title }: { title: string }) {
 }
 
 export function AppRoutes() {
-  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const session = useAuthSession();
   return (
-    <AuthSessionContext value={{ accessToken, setAccessToken }}>
+    <AuthSessionContext value={session}>
       <Routes>
         <Route element={<SiteLayout />}>
           <Route index element={<HomePage />} />
@@ -35,6 +35,7 @@ export function AppRoutes() {
             <Route path="new" element={<AddEventPage />} />
             <Route path="my" element={<MyEventsPage />} />
             <Route path="expired" element={<EventsPage expiredOnly />} />
+            <Route path=":id/edit" element={<EditEventPage />} />
             <Route path=":id" element={<EventDetailsPage />} />
           </Route>
           <Route path="my-tickets" element={<MyTicketsPage />} />

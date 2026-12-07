@@ -1,6 +1,3 @@
-import { isUpcoming } from "./eventDates";
-import eventRecords from "./events.mock.json";
-
 export type Event = {
   id: string;
   title: string;
@@ -20,30 +17,29 @@ export type Event = {
   } | null;
 };
 
-export const events: readonly Event[] = eventRecords;
-export const categories = Array.from(
-  new Set(events.map((event) => event.category)),
-);
+export const categories = [
+  "Music",
+  "Technology",
+  "Business",
+  "Culture",
+  "Sports",
+  "Art",
+  "Food",
+  "Gaming",
+];
 
 export function eventPath(id: string) {
   return `/events/${encodeURIComponent(id)}`;
 }
 
-export function upcomingEvents(items: readonly Event[], limit: number) {
-  return eventsByStart(items, false).slice(0, limit);
+export function eventExpiry(event: Event) {
+  return Date.parse(event.endAt ?? event.beginAt);
 }
 
-export function expiredEvents(items: readonly Event[]) {
-  return eventsByStart(items, true);
-}
-
-function eventsByStart(items: readonly Event[], expired: boolean) {
-  const now = Date.now();
-  const direction = expired ? -1 : 1;
-
+export function expiredEvents(items: readonly Event[], now: number) {
   return items
-    .map((event) => ({ event, timestamp: Date.parse(event.beginAt) }))
-    .filter(({ timestamp }) => expired ? timestamp < now : isUpcoming(timestamp, now))
-    .sort((left, right) => direction * (left.timestamp - right.timestamp))
+    .map((event) => ({ event, timestamp: eventExpiry(event) }))
+    .filter(({ timestamp }) => timestamp <= now)
+    .sort((left, right) => right.timestamp - left.timestamp)
     .map(({ event }) => event);
 }

@@ -1,12 +1,12 @@
 :root:has(.catalog-main) {
-  --dock-height: 3.5rem;
+  --dock-height: 3.875rem;
   --dock-bottom: max(0.9rem, env(safe-area-inset-bottom));
   --dock-clearance: calc(var(--dock-height) + var(--dock-bottom) + 1rem);
   scroll-padding-block-end: var(--dock-clearance);
 }
 
 .catalog-main + .back-to-top {
-  inset-block-end: var(--dock-clearance);
+  inset-block-end: max(0.4rem, env(safe-area-inset-bottom));
 }
 
 .catalog-dock {
@@ -22,7 +22,7 @@
   align-items: center;
   gap: 0.2rem;
   justify-content: center;
-  padding: 0.25rem;
+  padding-inline: 0.6rem;
   border: 1px solid var(--line);
   border-radius: 1.5rem;
   color: var(--raised-ink);
@@ -108,14 +108,19 @@
 }
 
 @media (max-width: 42rem) {
+  .catalog-main + .back-to-top {
+    inset-block-end: calc(var(--dock-height) + var(--dock-bottom) + 0.35rem);
+  }
+
   :root:has(.catalog-main) {
-    --dock-height: 3.75rem;
+    --dock-height: 4rem;
   }
 
   .catalog-dock {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     width: 100%;
+    padding-inline: clamp(0.3rem, 1.4vw, 0.6rem);
   }
 
   .catalog-dock > .dock-button,

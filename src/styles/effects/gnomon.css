@@ -1,3 +1,16 @@
+html {
+  min-height: 100%;
+  background:
+    linear-gradient(var(--gnomon-shade), var(--gnomon-shade)),
+    radial-gradient(
+      ellipse at 73% 60%,
+      var(--gnomon-d),
+      color-mix(in srgb, var(--gnomon-b) 48%, var(--gnomon-c)) 37%,
+      color-mix(in srgb, var(--gnomon-bg) 22%, var(--gnomon-a)) 85%
+    );
+  background-attachment: fixed;
+}
+
 #root {
   isolation: isolate;
 }
@@ -7,37 +20,28 @@
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(
-    ellipse at 24% 18%,
-    #41276c,
-    #1b0f30 58%,
-    #100819
-  );
+  opacity: 0;
+}
+
+.gnomon-background[data-ready] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gnomon-background {
+    transition: opacity 240ms ease-out;
+  }
 }
 
 .gnomon-background canvas {
   display: block;
   width: 100%;
   height: 100%;
-  opacity: 0;
-}
-
-.gnomon-background canvas[data-ready] {
-  opacity: 1;
-}
-
-:root[data-theme="light"] .gnomon-background {
-  background: radial-gradient(
-    ellipse at 24% 18%,
-    #c9b9ef,
-    #bd9cef 65%,
-    #b3a2d3
-  );
 }
 
 :root[data-theme="dark"] .gnomon-background::after {
   position: absolute;
   inset: 0;
-  background: rgb(12 5 24 / 57%);
+  background: var(--gnomon-shade);
   content: "";
 }

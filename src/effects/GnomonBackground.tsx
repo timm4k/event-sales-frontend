@@ -2,20 +2,12 @@ import { useEffect, useRef } from "react";
 import { createFullscreenProgram } from "./fullscreenProgram";
 import fragment from "./shaders/gnomon.frag?raw";
 
-const darkPalette = {
-  bgColor: "#05040d",
-  colorA: "#2a1748",
-  colorB: "#7b4bd9",
-  colorC: "#b79bff",
-  colorD: "#e9e0ff",
-};
-
-const lightPalette = {
-  bgColor: "#FFFFFF",
-  colorA: "#BD9CEF",
-  colorB: "#B3A2D3",
-  colorC: "#B3A0E3",
-  colorD: "#C9B9EF",
+const paletteProperties = {
+  bgColor: "--gnomon-bg",
+  colorA: "--gnomon-a",
+  colorB: "--gnomon-b",
+  colorC: "--gnomon-c",
+  colorD: "--gnomon-d",
 };
 
 const settings = {
@@ -58,12 +50,9 @@ export function GnomonBackground() {
     const stage = scene.current;
     if (!stage) return;
 
-    let paintFrame = 0;
     let dispose: (() => void) | undefined;
     const firstFrame = requestAnimationFrame(() => {
-      paintFrame = requestAnimationFrame(() => {
-        dispose = initialize();
-      });
+      dispose = initialize();
     });
 
     function initialize() {
@@ -83,9 +72,9 @@ export function GnomonBackground() {
       gl.useProgram(program);
       const root = document.documentElement;
       const applyPalette = () => {
-        const palette =
-          root.dataset.theme === "dark" ? darkPalette : lightPalette;
-        for (const [key, hex] of Object.entries(palette)) {
+        const theme = getComputedStyle(root);
+        for (const [key, property] of Object.entries(paletteProperties)) {
+          const hex = theme.getPropertyValue(property).trim();
           const rgb = Number.parseInt(hex.slice(1), 16);
           gl!.uniform3f(
             gl!.getUniformLocation(program, uniformName(key)),
@@ -168,8 +157,9 @@ export function GnomonBackground() {
         );
         gl!.uniform2f(lag, middle[0], middle[1]);
         gl!.drawArrays(gl!.TRIANGLES, 0, 3);
-        if (!canvas.hasAttribute("data-ready"))
-          canvas.setAttribute("data-ready", "");
+        if (!stage?.hasAttribute("data-ready")) {
+          stage?.setAttribute("data-ready", "");
+        }
         if (!reduced.matches) frame = requestAnimationFrame(draw);
       }
 
@@ -215,12 +205,12 @@ export function GnomonBackground() {
         reduced.removeEventListener("change", start);
         gl.deleteProgram(program);
         canvas.remove();
+        stage.removeAttribute("data-ready");
       };
     }
 
     return () => {
       cancelAnimationFrame(firstFrame);
-      cancelAnimationFrame(paintFrame);
       dispose?.();
     };
   }, []);

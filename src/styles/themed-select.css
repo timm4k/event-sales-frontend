@@ -1,0 +1,139 @@
+.themed-select {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+}
+
+.themed-select summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding-inline: 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: var(--raised-background);
+  box-shadow: var(--raised-shadow);
+  color: var(--raised-ink);
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.themed-select summary::-webkit-details-marker {
+  display: none;
+}
+
+.themed-select summary::after {
+  color: var(--accent);
+  content: var(--select-arrow);
+}
+
+.catalog-filters .themed-select-field {
+  border-inline-start: 1px solid var(--line);
+}
+
+.catalog-filters .themed-select summary {
+  min-height: calc(var(--catalog-control-height) - 2px);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.themed-select-options {
+  position: absolute;
+  inset: calc(100% + 0.4rem) 0 auto auto;
+  display: grid;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(19rem, 85vw);
+  max-height: 19rem;
+  overflow-y: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  color: var(--ink);
+  background: var(--card);
+  box-shadow: var(--popup-shadow);
+}
+
+.themed-select-options :is(button, small) {
+  padding: 0.55rem 0.75rem;
+}
+
+.themed-select-options button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 0.45rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.themed-select-options button:enabled:is(:hover, [aria-pressed="true"]) {
+  color: var(--accent);
+  background: var(--lavender);
+}
+
+.themed-select summary {
+  overflow-wrap: anywhere;
+}
+
+.themed-select-field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.themed-select-label {
+  font-weight: 650;
+}
+
+.themed-select-label-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+.themed-select summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.themed-select summary[aria-disabled="true"],
+.themed-select-options button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.order-form .themed-select-options {
+  inset-inline: 0 auto;
+}
+
+.themed-select-value {
+  display: grid;
+  min-width: 0;
+}
+
+.themed-select-value > span {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.themed-select-sizer {
+  visibility: hidden;
+}
+
+.catalog-filters .themed-select-value {
+  max-width: 13rem;
+}

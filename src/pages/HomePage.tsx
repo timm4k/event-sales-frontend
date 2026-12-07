@@ -37,14 +37,16 @@ export function HomePage() {
       </h1>
       {lineup?.length ? (
         <EventArc events={lineup} />
+      ) : !lineup && !failed ? (
+        <p className="lineup-loading" role="status">
+          Loading…
+        </p>
       ) : (
         <div className="container empty-state" role="status">
           <p>
             {failed
               ? "Unable to load upcoming events."
-              : lineup
-                ? "No upcoming events yet."
-                : "Loading…"}
+              : "No upcoming events yet."}
           </p>
         </div>
       )}

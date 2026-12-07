@@ -110,17 +110,24 @@ export function AuthForm({
         register
           ? {
               mode: "register",
-              credentials: { ...credentials, username: String(data.get("username") ?? "").trim() },
+              credentials: {
+                ...credentials,
+                username: String(data.get("username") ?? "").trim(),
+              },
             }
           : { mode: "login", credentials },
         controller.signal,
       );
       if (controller.signal.aborted) return;
-      setAccessToken(token);
+      setAccessToken(token, credentials.email);
       onLoggedIn();
     } catch (error) {
       if (!controller.signal.aborted) {
-        setAuthError(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+        setAuthError(
+          error instanceof Error
+            ? error.message
+            : "Something went wrong. Please try again.",
+        );
       }
     } finally {
       request.current = null;
@@ -164,11 +171,20 @@ export function AuthForm({
         </button>
       </p>
 
-      <form className="auth-form" onSubmit={submit} noValidate aria-busy={pending}>
+      <form
+        className="auth-form"
+        onSubmit={submit}
+        noValidate
+        aria-busy={pending}
+      >
         {register && (
           <div className="auth-field">
             <label htmlFor="username">Username</label>
-            <input {...fieldProps("username")} type="text" autoComplete="username" />
+            <input
+              {...fieldProps("username")}
+              type="text"
+              autoComplete="username"
+            />
             {errors.username && (
               <p className="auth-error" id="username-error">
                 {errors.username}
@@ -260,11 +276,20 @@ export function AuthForm({
           </div>
         )}
 
-        <button className="primary-link auth-submit" type="submit" disabled={pending}>
-          {pending ? (register ? "Creating account…" : "Logging in…") : title} <span aria-hidden="true">↗</span>
+        <button
+          className="primary-link auth-submit"
+          type="submit"
+          disabled={pending}
+        >
+          {pending ? (register ? "Creating account…" : "Logging in…") : title}{" "}
+          <span aria-hidden="true">↗</span>
         </button>
 
-        {authError && <p className="auth-error" role="alert">{authError}</p>}
+        {authError && (
+          <p className="auth-error" role="alert">
+            {authError}
+          </p>
+        )}
       </form>
     </div>
   );

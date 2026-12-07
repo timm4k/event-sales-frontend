@@ -1,6 +1,5 @@
 .catalog-browser {
   padding-block-start: clamp(1.2rem, 3vw, 3.25rem);
-  --catalog-control-height: 56px;
 }
 
 .catalog-browser > h1 {
@@ -8,6 +7,7 @@
 }
 
 .catalog-filters {
+  --catalog-control-height: 56px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   width: 100%;
@@ -35,7 +35,7 @@
   color: var(--accent);
 }
 
-.catalog-browser .catalog-filters :is(.catalog-search, .catalog-category) {
+.catalog-filters :is(.catalog-search, .catalog-category) {
   height: calc(var(--catalog-control-height) - 2px);
   min-height: 0;
   min-width: 0;
@@ -48,27 +48,28 @@
   box-shadow: none;
 }
 
-.catalog-browser .catalog-filters .catalog-search {
+.catalog-filters .catalog-search {
   font: inherit;
   padding-inline-start: 0;
 }
 
-.catalog-browser .catalog-search:focus-visible {
+.catalog-filters .catalog-search:focus-visible {
   outline: none;
 }
 
 .catalog-filters:has(.catalog-search:focus-visible) {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-  box-shadow: var(--raised-shadow), 0 0 0 2px
-    color-mix(in srgb, var(--accent) 14%, transparent);
+  box-shadow:
+    var(--raised-shadow),
+    0 0 0 2px color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
-.catalog-browser .catalog-search::placeholder {
+.catalog-filters .catalog-search::placeholder {
   color: var(--muted);
   opacity: 1;
 }
 
-.catalog-browser .catalog-filters .catalog-category {
+.catalog-filters .catalog-category {
   display: flex;
   align-items: center;
   padding-block: 0;
@@ -92,7 +93,7 @@
 }
 
 @media (max-width: 36rem) {
-  .catalog-browser .catalog-filters .catalog-category {
+  .catalog-filters .catalog-category {
     min-width: 0;
     max-width: 8.25rem;
   }

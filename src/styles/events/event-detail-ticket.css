@@ -1,18 +1,17 @@
 .detail-cover .ticket-visual {
   --preview-notch: clamp(0.35rem, 1.25vw, 0.8rem);
-  position: absolute;
-  inset: 50% 6% auto auto;
-  z-index: 0;
+  position: relative;
+  justify-self: center;
   isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 78fr) minmax(0, 22fr);
   align-items: center;
-  width: min(44%, 29rem);
+  width: min(100%, 31rem);
+  min-height: 8rem;
   aspect-ratio: 2 / 1;
   color: #fff1ff;
   pointer-events: auto;
-  transform: translateY(-50%) perspective(900px) rotateX(-8deg) rotateY(-15deg)
-    rotateZ(-9deg);
+  transform: perspective(900px) rotateX(-8deg) rotateY(-15deg) rotateZ(-9deg);
   filter: drop-shadow(0 12px 16px rgb(22 5 42 / 63%));
 }
 
@@ -53,14 +52,22 @@
 }
 
 .ticket-preview-brand {
-  padding-inline-start: 11%;
+  display: grid;
+  gap: 0.35rem;
   min-width: 0;
-  padding-inline-end: 8%;
-  font-size: clamp(0.65rem, 2.25vw, 2.55rem);
-  line-height: 1.08;
-  font-weight: 850;
-  letter-spacing: -0.055em;
+  padding: 0.85rem 8% 0.85rem 11%;
+  line-height: 1.15;
   text-shadow: 0 2px 10px #200b37;
+  overflow-wrap: anywhere;
+}
+
+.ticket-preview-brand strong {
+  font-size: clamp(1rem, 2vw, 1.65rem);
+}
+
+.ticket-preview-brand span {
+  color: #ebc9ff;
+  font-size: 0.9rem;
 }
 
 .ticket-preview-stub {
@@ -84,13 +91,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .detail-cover .ticket-visual {
-    transform: translateY(-50%) rotateZ(-9deg);
+    transform: rotateZ(-9deg);
   }
 }
 
 .ticket-preview-brand small {
   display: block;
-  margin-bottom: 0.34em;
-  font-size: 0.64em;
+  font-size: clamp(1.4rem, 2.8vw, 2.35rem);
   color: #ebc9ff;
 }

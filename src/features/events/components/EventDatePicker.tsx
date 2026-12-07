@@ -5,6 +5,7 @@ const monthName = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
 });
 const fullDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "full" });
+const summaryDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const pad = (value: number) => String(value).padStart(2, "0");
 
@@ -68,7 +69,7 @@ export function EventDatePicker({
           aria-invalid={invalid}
         >
           {selected
-            ? `${fullDate.format(selected)}` +
+            ? `${summaryDate.format(selected)}` +
               (startTime ? ` · ${startTime}` : "")
             : "Choose date and time"}
         </summary>

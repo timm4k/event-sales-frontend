@@ -14,12 +14,16 @@ const emptyEventDraft = {
 export type EventDraft = typeof emptyEventDraft;
 
 function storageKey(profileId?: string) {
-  return profileId ? `${draftKey}.profile:${encodeURIComponent(profileId)}` : draftKey;
+  return profileId
+    ? `${draftKey}.profile:${encodeURIComponent(profileId)}`
+    : draftKey;
 }
 
 export function loadEventDraft(profileId?: string): EventDraft {
   try {
-    const stored: unknown = JSON.parse(localStorage.getItem(storageKey(profileId)) ?? "null");
+    const stored: unknown = JSON.parse(
+      localStorage.getItem(storageKey(profileId)) ?? "null",
+    );
     if (!stored || typeof stored !== "object") return emptyEventDraft;
 
     const draft = { ...emptyEventDraft };
