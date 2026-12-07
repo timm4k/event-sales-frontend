@@ -4,7 +4,7 @@ import { useSearchParams } from "react-router";
 import { CatalogEmptyState } from "../features/events/components/CatalogEmptyState";
 import {
   CatalogFilters,
-  matchesSearch,
+  matchesCatalogEvent,
   useFilterParams,
 } from "../features/events/components/CatalogFilters";
 import { EventCard } from "../features/events/components/EventCard";
@@ -13,6 +13,7 @@ import {
   loadCatalog,
 } from "../features/events/data/eventsApi";
 import {
+  activeEventsByStart,
   eventExpiry,
   expiredEvents,
   type Event,
@@ -37,7 +38,7 @@ export function EventsPage({ expiredOnly = false }: { expiredOnly?: boolean }) {
   const favoritesOnly = !expiredOnly && searchParams.has("favorites");
   const ticketFilter = useTicketFilter(
     filters.tickets,
-    expiredOnly ? "archive" : "active",
+    expiredOnly ? "archive" : favoritesOnly ? "all" : "active",
     !expiredOnly && !favoritesOnly && catalog.status === "ready",
   );
 
@@ -70,13 +71,17 @@ export function EventsPage({ expiredOnly = false }: { expiredOnly?: boolean }) {
     };
   }, []);
 
-  const now = Date.now();
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 15_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const catalogItems = catalog.status === "ready" ? catalog.items : [];
   const source = expiredOnly
     ? expiredEvents(catalogItems, now)
     : favoritesOnly
       ? catalogItems.filter((event) => favorites.includes(event.id))
-      : catalogItems.filter((event) => eventExpiry(event) > now);
+      : activeEventsByStart(catalogItems, now);
   const showResults =
     catalog.status === "ready" &&
     (!source.length ||
@@ -84,15 +89,7 @@ export function EventsPage({ expiredOnly = false }: { expiredOnly?: boolean }) {
       (!ticketFilter.loading && !ticketFilter.failed));
   const matchingEvents = source.filter(
     (event) =>
-      ticketFilter.matches(event) &&
-      (!filters.category || event.category === filters.category) &&
-      matchesSearch(
-        filters.query,
-        event.title,
-        event.location,
-        event.description,
-        event.category,
-      ),
+      matchesCatalogEvent(event, filters) && ticketFilter.matches(event),
   );
 
   const title = expiredOnly

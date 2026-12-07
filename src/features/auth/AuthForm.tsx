@@ -1,3 +1,8 @@
+import {
+  passwordHint,
+  registrationPasswordError,
+} from "./registrationPassword";
+import { maxEmailLength, validateEmail } from "./validateEmail";
 import { ResendConfirmationForm } from "./ResendConfirmationForm";
 import { useContext, useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -6,8 +11,6 @@ import { authenticate } from "./authApi";
 import type { AuthMode } from "./authLocation";
 type Field = "username" | "email" | "password" | "confirmPassword";
 type Errors = Partial<Record<Field, string>>;
-
-const minimumPasswordLength = 8;
 
 function validateForm(form: HTMLFormElement, register: boolean): Errors {
   const emailInput = form.elements.namedItem("email") as HTMLInputElement;
@@ -19,16 +22,14 @@ function validateForm(form: HTMLFormElement, register: boolean): Errors {
     errors.username = "Enter a username.";
   }
 
-  if (emailInput.validity.valueMissing) {
-    errors.email = "Enter your email address.";
-  } else if (emailInput.validity.typeMismatch) {
-    errors.email = "Enter a valid email address.";
-  }
+  const emailError = validateEmail(emailInput);
+  if (emailError) errors.email = emailError;
 
   if (!password) {
     errors.password = "Enter your password.";
-  } else if (register && password.length < minimumPasswordLength) {
-    errors.password = `Use at least ${minimumPasswordLength} characters.`;
+  } else if (register) {
+    const error = registrationPasswordError(password);
+    if (error) errors.password = error;
   }
 
   if (register) {
@@ -132,9 +133,11 @@ export function AuthForm({
     } catch (error) {
       if (!controller.signal.aborted) {
         setAuthError(
-          error instanceof Error
-            ? error.message
-            : "Something went wrong. Please try again.",
+          error instanceof TypeError
+            ? "Couldn’t reach Tiqora. Check your connection and try again."
+            : error instanceof Error
+              ? error.message
+              : "Something went wrong. Please try again.",
         );
       }
     } finally {
@@ -146,10 +149,18 @@ export function AuthForm({
   if (confirmation) {
     return (
       <div className="ticket-confirm-content">
-        <h2 id="auth-title" className="display-heading">Check your email</h2>
-        <p>Open the confirmation link sent to {confirmation}, then log in.</p>
+        <h2 id="auth-title" className="display-heading">
+          Check your email
+        </h2>
+        <p>Open the link sent to {confirmation} to finish signing up.</p>
         <ResendConfirmationForm email={confirmation} />
-        <button type="button" className="workspace-secondary-button" onClick={() => onModeChange("login")}>Back to log in</button>
+        <button
+          type="button"
+          className="workspace-secondary-button"
+          onClick={() => onModeChange("login")}
+        >
+          Back to log in
+        </button>
       </div>
     );
   }
@@ -217,6 +228,7 @@ export function AuthForm({
             {...fieldProps("email")}
             type="email"
             autoComplete="email"
+            maxLength={maxEmailLength}
             placeholder="you@example.com"
           />
           {errors.email && (
@@ -274,7 +286,7 @@ export function AuthForm({
             </p>
           ) : register ? (
             <p className="auth-hint" id="password-hint">
-              At least {minimumPasswordLength} characters.
+              {passwordHint}
             </p>
           ) : null}
         </div>
@@ -300,7 +312,11 @@ export function AuthForm({
           type="submit"
           disabled={pending}
         >
-          {pending ? (register ? "Creating account…" : "Logging in…") : title}{" "}
+          {pending
+            ? register
+              ? "Sending confirmation…"
+              : "Logging in…"
+            : title}{" "}
           <span aria-hidden="true">↗</span>
         </button>
 
@@ -310,7 +326,12 @@ export function AuthForm({
           </p>
         )}
       </form>
-      {!register && <details className="auth-resend"><summary>Resend confirmation email</summary><ResendConfirmationForm key={attemptedEmail} email={attemptedEmail} /></details>}
+      {!register && (
+        <details className="auth-resend">
+          <summary>Resend confirmation email</summary>
+          <ResendConfirmationForm key={attemptedEmail} email={attemptedEmail} />
+        </details>
+      )}
     </div>
   );
 }

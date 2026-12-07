@@ -34,3 +34,15 @@
 .text-link.all-events-link:hover {
   color: var(--on-scene);
 }
+
+.workspace-secondary-button {
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: var(--raised-background);
+  color: var(--raised-ink);
+  box-shadow: var(--raised-shadow);
+  font: inherit;
+  cursor: pointer;
+}

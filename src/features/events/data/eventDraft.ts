@@ -1,6 +1,11 @@
 const draftKey = "tiqora.eventDraft";
 
-export type TicketDraft = { id: string; title: string; price: string; stock: string };
+export type TicketDraft = {
+  id: string;
+  title: string;
+  price: string;
+  stock: string;
+};
 
 const emptyEventDraft = {
   title: "",
@@ -15,18 +20,20 @@ const emptyEventDraft = {
 
 export type EventDraft = typeof emptyEventDraft & { tickets: TicketDraft[] };
 
-function storageKey(profileId?: string) {
-  return profileId
-    ? `${draftKey}.profile:${encodeURIComponent(profileId)}`
-    : draftKey;
+export function parseOrganizers(value: string) {
+  return value
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean);
 }
 
-export function loadEventDraft(profileId?: string): EventDraft {
+export function loadEventDraft(): EventDraft {
   try {
     const stored: unknown = JSON.parse(
-      localStorage.getItem(storageKey(profileId)) ?? "null",
+      localStorage.getItem(draftKey) ?? "null",
     );
-    if (!stored || typeof stored !== "object") return { ...emptyEventDraft, tickets: [] };
+    if (!stored || typeof stored !== "object")
+      return { ...emptyEventDraft, tickets: [] };
 
     const draft = { ...emptyEventDraft };
     for (const key of Object.keys(draft) as (keyof typeof emptyEventDraft)[]) {
@@ -38,15 +45,29 @@ export function loadEventDraft(profileId?: string): EventDraft {
     const tickets = (stored as Record<string, unknown>).tickets;
     return {
       ...draft,
-      tickets: Array.isArray(tickets) ? tickets.filter((row): row is TicketDraft =>
-        row && ["id", "title", "price", "stock"].every((field) => typeof row[field] === "string"),
-      ) : [],
+      tickets: Array.isArray(tickets)
+        ? tickets.filter(
+            (row): row is TicketDraft =>
+              row &&
+              ["id", "title", "price", "stock"].every(
+                (field) => typeof row[field] === "string",
+              ),
+          )
+        : [],
     };
   } catch {
     return { ...emptyEventDraft, tickets: [] };
   }
 }
 
-export function saveEventDraft(draft: EventDraft, profileId?: string) {
-  localStorage.setItem(storageKey(profileId), JSON.stringify(draft));
+export function saveEventDraft(draft: EventDraft) {
+  localStorage.setItem(draftKey, JSON.stringify(draft));
+}
+
+export function clearLocalEventDraft() {
+  try {
+    localStorage.removeItem(draftKey);
+  } catch {
+    // browser storage can be unavailable after successful publish
+  }
 }

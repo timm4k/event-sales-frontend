@@ -1,3 +1,6 @@
+import { eventApiPath } from "./eventsApi";
+import { invalidateTicketInventory } from "./ticketInventoryCache";
+import { apiHeaders, ensureApiSuccess } from "../../../api/apiResponse";
 import { loadPagedItems, type PagedItems } from "../../../api/loadPagedItems";
 
 export type TicketOffer = {
@@ -35,106 +38,72 @@ const orderPrice = new Intl.NumberFormat("en-GB", {
 });
 export const formatOrderPrice = (amount: number) => orderPrice.format(amount);
 
-class OrderRequestError extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
-
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, options);
-  if (response.ok) return response.json();
-
-  if (response.status === 401) {
-    throw new OrderRequestError(
-      401,
-      "Your session expired. Reload the page or log in again.",
-    );
-  }
-  const problem: { detail?: string; errors?: string[] } | null =
-    response.status < 500 ? await response.json().catch(() => null) : null;
-  throw new OrderRequestError(
-    response.status,
-    problem?.errors?.join(" ") ||
-      problem?.detail ||
-      (response.status === 403 ? "Confirm your email before changing tickets or orders." : "The request failed. Please try again."),
-  );
+  await ensureApiSuccess(response, "The request failed. Please try again.", {
+    401: "Your session expired. Reload the page or log in again.",
+    403: "Verify your email and check that you have permission for this action.",
+  });
+  return response.json();
 }
 
 function list<T extends { id: string }>(path: string, options: RequestInit) {
-  return loadPagedItems<T>((page, pageSize) =>
-    request<PagedItems<T>>(
-      `${path}?page=${page}&pageSize=${pageSize}`,
-      options,
-    ),
-  );
+  return loadPagedItems<T>(path, (url) => request<PagedItems<T>>(url, options));
 }
 
 export function loadTicketOffers(eventId: string, signal: AbortSignal) {
-  return list<TicketOffer>(
-    `/api/events/${encodeURIComponent(eventId)}/tickets`,
-    { signal },
-  );
+  return list<TicketOffer>(`${eventApiPath(eventId)}/tickets`, { signal });
 }
 
 export function loadOrders(accessToken: string, signal: AbortSignal) {
   return list<Order>("/api/orders/my", {
-    headers: { Authorization: `Bearer ${accessToken}` },
+    headers: apiHeaders(accessToken),
     signal,
   });
 }
 
-export function createOrder(
+export async function createOrder(
   ticketId: string,
   quantity: number,
   accessToken: string,
 ) {
-  return request<Order>("/api/orders", {
+  const order = await request<Order>("/api/orders", {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
+    headers: apiHeaders(accessToken, true),
     body: JSON.stringify({ items: [{ ticketId, quantity }] }),
   });
+  invalidateTicketInventory();
+  return order;
 }
 
-export function changeOrder(
+export async function changeOrder(
   orderId: string,
   action: OrderAction,
   accessToken: string,
 ) {
-  return request<Order>(
+  const order = await request<Order>(
     `/api/orders/${encodeURIComponent(orderId)}/${action}`,
     {
       method: "POST",
-      headers: { Authorization: `Bearer ${accessToken}` },
+      headers: apiHeaders(accessToken),
     },
   );
+  invalidateTicketInventory();
+  return order;
 }
 
-export function orderError(error: unknown, fallback: string) {
-  return error instanceof OrderRequestError && error.status < 500
-    ? error.message
-    : fallback;
-}
-
-export function createTicketOffer(
+export async function createTicketOffer(
   eventId: string,
   price: number,
   stock: number,
   accessToken: string,
   title: string,
 ) {
-  return request<TicketOffer>("/api/tickets", {
+  const ticket = await request<TicketOffer>("/api/tickets", {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
+    headers: apiHeaders(accessToken, true),
     body: JSON.stringify({ targetEventId: eventId, price, stock, title }),
   });
+  invalidateTicketInventory();
+  return ticket;
 }

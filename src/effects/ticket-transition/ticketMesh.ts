@@ -11,13 +11,18 @@ const stride = 8;
 const tear = [0, 0.018, -0.01, 0.032, -0.018, 0.015, -0.022, 0.023, 0];
 
 function notch(distance: number, radius: number) {
-  return distance < radius ? Math.sqrt(radius * radius - distance * distance) : 0;
+  return distance < radius
+    ? Math.sqrt(radius * radius - distance * distance)
+    : 0;
 }
 
 function tornEdge(row: number) {
   const index = (row / segments) * (tear.length - 1);
   const start = Math.floor(index);
-  return tear[start] + ((tear[start + 1] ?? tear[start]) - tear[start]) * (index - start);
+  return (
+    tear[start] +
+    ((tear[start + 1] ?? tear[start]) - tear[start]) * (index - start)
+  );
 }
 
 export function makeTicketMesh(stub: boolean) {
@@ -29,8 +34,14 @@ export function makeTicketMesh(stub: boolean) {
     const split = seamX + tornEdge(row);
 
     return stub
-      ? ([[split + cutout, y], [halfWidth - cutout, y]] as const)
-      : ([[-halfWidth + cutout, y], [split - cutout, y]] as const);
+      ? ([
+          [split + cutout, y],
+          [halfWidth - cutout, y],
+        ] as const)
+      : ([
+          [-halfWidth + cutout, y],
+          [split - cutout, y],
+        ] as const);
   });
   const center = stub ? (seamX + halfWidth) / 2 : (seamX - halfWidth) / 2;
 
@@ -38,8 +49,23 @@ export function makeTicketMesh(stub: boolean) {
     return [center + (x - center) * 0.973, y * 0.963];
   }
 
-  function vertex([x, y]: Point, z: number, nx: number, ny: number, nz: number) {
-    points.push(x, y, z, nx, ny, nz, x / (halfWidth * 2) + 0.5, y / (halfHeight * 2) + 0.5);
+  function vertex(
+    [x, y]: Point,
+    z: number,
+    nx: number,
+    ny: number,
+    nz: number,
+  ) {
+    points.push(
+      x,
+      y,
+      z,
+      nx,
+      ny,
+      nz,
+      x / (halfWidth * 2) + 0.5,
+      y / (halfHeight * 2) + 0.5,
+    );
   }
 
   for (let row = 0; row < segments; row++) {
@@ -52,7 +78,10 @@ export function makeTicketMesh(stub: boolean) {
     }
   }
 
-  const outline = [...rows.map(([left]) => left), ...rows.map(([, right]) => right).reverse()];
+  const outline = [
+    ...rows.map(([left]) => left),
+    ...rows.map(([, right]) => right).reverse(),
+  ];
   const layers = [
     { z: -front, inset: true },
     { z: -rim, inset: false },
@@ -75,8 +104,12 @@ export function makeTicketMesh(stub: boolean) {
       const nx = (-dy / length) * normalXY;
       const ny = (dx / length) * normalXY;
       const vertices = [
-        [start, a], [end, a], [start, b],
-        [end, a], [end, b], [start, b],
+        [start, a],
+        [end, a],
+        [start, b],
+        [end, a],
+        [end, b],
+        [start, b],
       ] as const;
       for (const [point, layer] of vertices) {
         vertex(layer.inset ? inset(point) : point, layer.z, nx, ny, normalZ);

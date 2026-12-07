@@ -184,14 +184,6 @@
   margin-block-start: 1.25rem;
 }
 
-.ticket-confirm-actions button {
-  min-height: 44px;
-  border: 0;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 .ticket-confirm-actions button:disabled {
   opacity: 0.65;
   cursor: wait;

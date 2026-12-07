@@ -1,49 +1,17 @@
 import { useEffect, useState } from "react";
 import { loadCatalog } from "./eventsApi";
 import { eventExpiry, type Event } from "./events";
-import { loadTicketOffers, type TicketOffer } from "./ordersApi";
+import { loadTicketOffers } from "./ordersApi";
+import {
+  inventoryChangeEvent,
+  readInventory,
+  saveInventory,
+  type Inventory,
+} from "./ticketInventoryCache";
 
 const availableValue = "available";
 const typeValue = (name: string) =>
   "type:" + name.trim().toLocaleLowerCase("en-GB");
-
-type OfferSummary = Pick<TicketOffer, "title" | "stock">;
-type Inventory = {
-  offers: Map<string, OfferSummary[]>;
-  incomplete: boolean;
-};
-
-const cacheLifetime = 60_000;
-const cacheKey = (includePast: boolean) =>
-  `tiqora.ticketInventory.${includePast ? "all" : "active"}`;
-
-function readInventory(includePast: boolean): Inventory | null {
-  try {
-    const cached = JSON.parse(
-      sessionStorage.getItem(cacheKey(includePast)) ?? "null",
-    );
-    if (cached && Date.now() - cached.savedAt < cacheLifetime) {
-      return { offers: new Map(cached.offers), incomplete: false };
-    }
-  } catch {
-    // fetch fresh availability if browser storage cannot be read
-  }
-  return null;
-}
-
-function saveInventory(includePast: boolean, inventory: Inventory) {
-  try {
-    sessionStorage.setItem(
-      cacheKey(includePast),
-      JSON.stringify({
-        savedAt: Date.now(),
-        offers: [...inventory.offers],
-      }),
-    );
-  } catch {
-    // filtering still works with inventory in memory
-  }
-}
 
 async function loadInventory(
   signal: AbortSignal,
@@ -53,7 +21,7 @@ async function loadInventory(
   const events = (await loadCatalog()).filter(
     (event) => includePast || eventExpiry(event) > Date.now(),
   );
-  const offers = new Map<string, OfferSummary[]>();
+  const offers: Inventory["offers"] = new Map();
   let incomplete = false;
 
   for (let offset = 0; offset < events.length && !signal.aborted; offset += 8) {
@@ -82,6 +50,7 @@ export function useTicketFilter(
   preload = false,
 ) {
   const [opened, setOpened] = useState(false);
+  const [revision, setRevision] = useState(0);
   const includePast = mode !== "active";
   const [inventory, setInventory] = useState<Inventory | null>(() =>
     readInventory(includePast),
@@ -89,6 +58,17 @@ export function useTicketFilter(
   const [partial, setPartial] = useState<Inventory["offers"]>();
   const [failed, setFailed] = useState(false);
   const enabled = preload || opened || Boolean(value);
+
+  useEffect(() => {
+    function refreshInventory() {
+      setInventory(null);
+      setPartial(undefined);
+      setRevision((current) => current + 1);
+    }
+    window.addEventListener(inventoryChangeEvent, refreshInventory);
+    return () =>
+      window.removeEventListener(inventoryChangeEvent, refreshInventory);
+  }, []);
 
   useEffect(() => {
     if (!enabled) return;
@@ -108,7 +88,7 @@ export function useTicketFilter(
       },
     );
     return () => controller.abort();
-  }, [enabled, includePast]);
+  }, [enabled, includePast, revision]);
 
   const types = new Map<string, string>();
   for (const offers of (inventory?.offers ?? partial)?.values() ?? []) {

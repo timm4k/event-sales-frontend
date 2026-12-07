@@ -1,28 +1,37 @@
-import { loadPagedItems, type PagedItems } from "../../../api/loadPagedItems";
+import { invalidateTicketInventory } from "./ticketInventoryCache";
+import { apiHeaders, ensureApiSuccess } from "../../../api/apiResponse";
+import {
+  loadPagedItems,
+  pageUrl,
+  type PagedItems,
+} from "../../../api/loadPagedItems";
 import type { Event } from "./events";
 
 const cacheDuration = 30_000;
 let cachedCatalog: { items: Event[]; expiresAt: number } | undefined;
 let pendingCatalog: Promise<Event[]> | undefined;
 
-type EventPage = PagedItems<Event>;
+const eventsEndpoint = "/api/events";
+type EventFields = Pick<
+  Event,
+  "title" | "description" | "category" | "location" | "beginAt" | "endAt"
+>;
 
-export class EventRequestError extends Error {
-  constructor(
-    readonly status: number,
-    message = status === 403 ? "Verify your email and check that you have permission for this action." : `Events API returned ${status}`,
-  ) {
-    super(message);
-  }
+export function eventApiPath(id: string) {
+  return `${eventsEndpoint}/${encodeURIComponent(id)}`;
 }
 
+type EventPage = PagedItems<Event>;
+
+const organizerErrors = {
+  401: "Your session expired. Log in again.",
+  403: "Verify your email and check that you have permission for this action.",
+};
+
 function loadAllEventPages(path: string, options?: RequestInit) {
-  return loadPagedItems<Event>(async (page, pageSize) => {
-    const response = await fetch(
-      `${path}?page=${page}&pageSize=${pageSize}`,
-      options,
-    );
-    if (!response.ok) throw new EventRequestError(response.status);
+  return loadPagedItems<Event>(path, async (url) => {
+    const response = await fetch(url, options);
+    await ensureApiSuccess(response, "Unable to load events.", organizerErrors);
     return response.json();
   });
 }
@@ -38,7 +47,7 @@ export function loadCatalog() {
   if (cached) return Promise.resolve(cached);
   if (pendingCatalog) return pendingCatalog;
 
-  const request = loadAllEventPages("/api/events")
+  const request = loadAllEventPages(eventsEndpoint)
     .then((items) => {
       if (pendingCatalog === request) {
         cachedCatalog = { items, expiresAt: Date.now() + cacheDuration };
@@ -53,21 +62,18 @@ export function loadCatalog() {
 }
 
 export async function loadUpcomingEvents(limit: number, signal: AbortSignal) {
-  const response = await fetch(
-    `/api/events/active?page=1&pageSize=${limit}`,
-    {
-      signal,
-    },
-  );
-  if (!response.ok) throw new EventRequestError(response.status);
+  const response = await fetch(pageUrl(`${eventsEndpoint}/active`, 1, limit), {
+    signal,
+  });
+  await ensureApiSuccess(response, "Unable to load upcoming events.");
 
   const { items }: EventPage = await response.json();
   return items;
 }
 
 export function loadMyEvents(accessToken: string, signal: AbortSignal) {
-  return loadAllEventPages("/api/events/my", {
-    headers: { Authorization: `Bearer ${accessToken}` },
+  return loadAllEventPages(`${eventsEndpoint}/my`, {
+    headers: apiHeaders(accessToken),
     signal,
   });
 }
@@ -77,36 +83,20 @@ function invalidateCatalog() {
   pendingCatalog = undefined;
 }
 
-export async function createEvent(
-  event: Pick<
-    Event,
-    "title" | "description" | "category" | "location" | "beginAt" | "endAt"
-  >,
-  accessToken: string,
-) {
-  const response = await fetch("/api/events", {
+export async function createEvent(event: EventFields, accessToken: string) {
+  const response = await fetch(eventsEndpoint, {
     method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      "Content-Type": "application/json",
-    },
+    headers: apiHeaders(accessToken, true),
     body: JSON.stringify(event),
   });
-  if (!response.ok) {
-    const problem: { errors?: string[] } | null = await response
-      .json()
-      .catch(() => null);
-    const message =
-      response.status === 401
-        ? "Your session expired. Log in again to publish."
-        : response.status === 403
-          ? "Confirm your email before publishing an event."
-          : Array.isArray(problem?.errors) && problem.errors.length
-          ? problem.errors.join(" ")
-          : "Unable to publish this event. Please try again.";
-    throw new EventRequestError(response.status, message);
-  }
-
+  await ensureApiSuccess(
+    response,
+    "Unable to publish this event. Please try again.",
+    {
+      ...organizerErrors,
+      403: "Confirm your email before publishing an event.",
+    },
+  );
   invalidateCatalog();
   const { id }: { id?: string } = await response.json();
   if (!id)
@@ -121,18 +111,16 @@ export async function updateEventOrganizers(
   organizers: string[],
   accessToken: string,
 ) {
-  const response = await fetch(
-    `/api/events/${encodeURIComponent(id)}/organizers`,
-    {
-      method: "PATCH",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ organizers }),
-    },
+  const response = await fetch(`${eventApiPath(id)}/organizers`, {
+    method: "PATCH",
+    headers: apiHeaders(accessToken, true),
+    body: JSON.stringify({ organizers }),
+  });
+  await ensureApiSuccess(
+    response,
+    "Unable to save the organizers.",
+    organizerErrors,
   );
-  if (!response.ok) throw new EventRequestError(response.status);
   invalidateCatalog();
 }
 
@@ -147,95 +135,80 @@ export async function uploadEventImage(
   const photo = await (await fetch(dataUrl)).blob();
   const body = new FormData();
   body.append("file", photo, `event.${imageType}`);
-  const response = await fetch(
-    `/api/events/${encodeURIComponent(id)}/image`,
-    {
-      method: "PUT",
-      headers: { Authorization: `Bearer ${accessToken}` },
-      body,
-    },
+  const response = await fetch(`${eventApiPath(id)}/image`, {
+    method: "PUT",
+    headers: apiHeaders(accessToken),
+    body,
+  });
+  await ensureApiSuccess(
+    response,
+    "Unable to upload the event photo.",
+    organizerErrors,
   );
-  if (!response.ok) throw new EventRequestError(response.status);
   invalidateCatalog();
 }
 
 export async function deleteEvent(id: string, accessToken: string) {
-  const response = await fetch(
-    `/api/events/${encodeURIComponent(id)}`,
-    {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${accessToken}` },
-    },
+  const response = await fetch(eventApiPath(id), {
+    method: "DELETE",
+    headers: apiHeaders(accessToken),
+  });
+  await ensureApiSuccess(
+    response,
+    "Unable to delete the event.",
+    organizerErrors,
   );
-  if (!response.ok) throw new EventRequestError(response.status);
 
   invalidateCatalog();
+  invalidateTicketInventory();
 }
 
 export async function loadEventDetails(
   id: string,
   signal: AbortSignal,
 ): Promise<Event | null> {
-  const response = await fetch(
-    `/api/events/${encodeURIComponent(id)}`,
-    {
-      signal,
-    },
-  );
+  const response = await fetch(eventApiPath(id), {
+    signal,
+  });
   if (response.status === 404) return null;
-  if (!response.ok) throw new EventRequestError(response.status);
+  await ensureApiSuccess(
+    response,
+    "Unable to load this event.",
+    organizerErrors,
+  );
   return response.json();
 }
 
 export async function updateEvent(
   id: string,
-  changes: Partial<
-    Pick<
-      Event,
-      "title" | "description" | "category" | "location" | "beginAt" | "endAt"
-    >
-  >,
+  changes: Partial<EventFields>,
   accessToken: string,
 ): Promise<Event> {
-  const response = await fetch(
-    `/api/events/${encodeURIComponent(id)}`,
-    {
-      method: "PATCH",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(changes),
-    },
+  const response = await fetch(eventApiPath(id), {
+    method: "PATCH",
+    headers: apiHeaders(accessToken, true),
+    body: JSON.stringify(changes),
+  });
+  await ensureApiSuccess(
+    response,
+    "Unable to save the event.",
+    organizerErrors,
   );
-  if (!response.ok) {
-    const problem: { errors?: string[]; detail?: string } | null =
-      await response.json().catch(() => null);
-    throw new EventRequestError(
-      response.status,
-      response.status === 403
-        ? "Verify your email and check that this event belongs to your account."
-        : problem?.errors?.join(" ") ||
-            problem?.detail ||
-            "Unable to save the event.",
-    );
-  }
   invalidateCatalog();
+  if (changes.beginAt !== undefined || changes.endAt !== undefined)
+    invalidateTicketInventory();
   return response.json();
 }
 
 export async function removeEventImage(id: string, accessToken: string) {
-  const response = await fetch(
-    `/api/events/${encodeURIComponent(id)}/image`,
-    {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${accessToken}` },
-    },
+  const response = await fetch(`${eventApiPath(id)}/image`, {
+    method: "DELETE",
+    headers: apiHeaders(accessToken),
+  });
+  await ensureApiSuccess(
+    response,
+    "Unable to remove the event photo.",
+    organizerErrors,
   );
-  if (!response.ok)
-    throw new EventRequestError(
-      response.status,
-      "Unable to remove the event photo.",
-    );
   invalidateCatalog();
 }

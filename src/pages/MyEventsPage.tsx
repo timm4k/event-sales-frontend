@@ -1,6 +1,8 @@
+import { TicketDialog } from "../components/controls/TicketDialog";
+import { ApiRequestError, apiErrorMessage } from "../api/apiResponse";
 import {
   CatalogFilters,
-  matchesSearch,
+  matchesCatalogEvent,
   useFilterParams,
 } from "../features/events/components/CatalogFilters";
 import { TicketFilter } from "../features/events/components/TicketFilter";
@@ -12,21 +14,18 @@ import { Link } from "react-router";
 import { AuthSessionContext } from "../features/auth/AuthSessionContext";
 import { CatalogSubpage } from "../features/events/components/CatalogSubpage";
 import { EventCard } from "../features/events/components/EventCard";
-import {
-  deleteEvent,
-  EventRequestError,
-  loadMyEvents,
-} from "../features/events/data/eventsApi";
+import { deleteEvent, loadMyEvents } from "../features/events/data/eventsApi";
 import type { Event } from "../features/events/data/events";
 
 function eventActionError(error: unknown, fallback: string) {
-  if (error instanceof EventRequestError) {
+  if (error instanceof ApiRequestError) {
     if (error.status === 401)
       return "Your session expired. Log in again to continue.";
-    if (error.status === 403) return "Verify your email and check that this event belongs to your account.";
+    if (error.status === 403)
+      return "Verify your email and check that this event belongs to your account.";
     if (error.status === 404) return "This event is no longer available.";
   }
-  return fallback;
+  return apiErrorMessage(error, fallback);
 }
 
 export function MyEventsPage() {
@@ -80,7 +79,6 @@ function OwnedEvents({
   const [deleteError, setDeleteError] = useState("");
   const [deleting, setDeleting] = useState(false);
   const deletingRef = useRef(false);
-  const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -101,12 +99,10 @@ function OwnedEvents({
     setDeleteError("");
     setNotice("");
     setSelected(event);
-    dialog.current?.showModal();
   }
 
   function dismiss() {
     if (deletingRef.current) return;
-    dialog.current?.close();
     setSelected(null);
   }
 
@@ -127,7 +123,6 @@ function OwnedEvents({
         (events) => events?.filter((event) => event.id !== selected.id) ?? null,
       );
       setNotice(`“${selected.title}” was deleted.`);
-      dialog.current?.close();
       setSelected(null);
     } catch (error) {
       setDeleteError(
@@ -144,14 +139,7 @@ function OwnedEvents({
 
   const matching = items?.filter(
     (event) =>
-      ticketFilter.matches(event) &&
-      (!filters.category || event.category === filters.category) &&
-      matchesSearch(
-        filters.query,
-        event.title,
-        event.location,
-        event.description,
-      ),
+      matchesCatalogEvent(event, filters) && ticketFilter.matches(event),
   );
 
   return (
@@ -209,44 +197,48 @@ function OwnedEvents({
           {notice}
         </p>
       )}
-      <dialog
-        ref={dialog}
-        className="event-delete-dialog workspace-panel"
-        aria-labelledby="event-delete-title"
-        onCancel={(event) => {
-          event.preventDefault();
-          dismiss();
-        }}
-      >
-        <h2 id="event-delete-title" className="display-heading">
-          Delete event?
-        </h2>
-        <p>This will remove “{selected?.title}” and its tickets from Tiqora.</p>
-        {deleteError && (
-          <p className="event-delete-error" role="alert">
-            {deleteError}
-          </p>
-        )}
-        <div className="event-delete-actions">
-          <button
-            className="workspace-secondary-button"
-            type="button"
-            autoFocus
-            disabled={deleting}
-            onClick={dismiss}
-          >
-            Cancel
-          </button>
-          <button
-            className="event-delete-button"
-            type="button"
-            disabled={deleting}
-            onClick={confirmDelete}
-          >
-            {deleting ? "Deleting…" : "Delete event"}
-          </button>
-        </div>
-      </dialog>
+      {selected && (
+        <TicketDialog
+          titleId="event-delete-title"
+          compact
+          busy={deleting}
+          onClose={dismiss}
+          focusTarget="[data-cancel-delete]"
+        >
+          <div className="ticket-confirm-content">
+            <h2 id="event-delete-title" className="display-heading">
+              Delete event?
+            </h2>
+            <p>
+              This will remove “{selected.title}” and its tickets from Tiqora.
+            </p>
+            {deleteError && (
+              <p className="ticket-confirm-error" role="alert">
+                {deleteError}
+              </p>
+            )}
+            <div className="ticket-confirm-actions">
+              <button
+                className="workspace-secondary-button"
+                type="button"
+                data-cancel-delete
+                disabled={deleting}
+                onClick={dismiss}
+              >
+                Cancel
+              </button>
+              <button
+                className="event-delete-button"
+                type="button"
+                disabled={deleting}
+                onClick={confirmDelete}
+              >
+                {deleting ? "Deleting…" : "Delete event"}
+              </button>
+            </div>
+          </div>
+        </TicketDialog>
+      )}
     </>
   );
 }

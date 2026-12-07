@@ -1,5 +1,8 @@
+import { maxEmailLength, validateEmail } from "../../auth/validateEmail";
+import type { useTicketOffers } from "../data/useTicketOffers";
+import { apiErrorMessage } from "../../../api/apiResponse";
 import { ThemedSelect } from "../../../components/controls/ThemedSelect";
-import { useContext, useEffect, useRef, useState, type FormEvent } from "react";
+import { useContext, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { AuthSessionContext } from "../../auth/AuthSessionContext";
 import { authSearchParams } from "../../auth/authLocation";
@@ -7,33 +10,7 @@ import { saveBookingContact } from "../data/bookingContact";
 import {
   createOrder,
   formatOrderPrice,
-  loadTicketOffers,
-  orderError,
-  type TicketOffer,
 } from "../data/ordersApi";
-
-export function useTicketOffers(eventId: string | undefined) {
-  const [offers, setOffers] = useState<TicketOffer[] | null>(null);
-  const [loadError, setLoadError] = useState("");
-
-  useEffect(() => {
-    if (!eventId) return;
-    const controller = new AbortController();
-    void loadTicketOffers(eventId, controller.signal).then(
-      (items) => {
-        if (!controller.signal.aborted) setOffers(items);
-      },
-      (failure) => {
-        if (!controller.signal.aborted) {
-          setLoadError(orderError(failure, "Unable to load tickets."));
-        }
-      },
-    );
-    return () => controller.abort();
-  }, [eventId]);
-
-  return { offers, loadError };
-}
 
 export function EventTicketOrder({
   offers,
@@ -56,27 +33,50 @@ export function EventTicketOrder({
   async function reserve(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!accessToken || !selected || pending.current) return;
-    const count = Number(quantity);
-    if (!Number.isSafeInteger(count) || count < 1 || count > selected.stock) {
-      setError(`Choose a quantity between 1 and ${selected.stock}.`);
+    if (expired) {
+      setError("This event has ended. Pre-orders are closed.");
       return;
     }
-    const data = new FormData(event.currentTarget);
+
+    const form = event.currentTarget;
+    function reject(field: string, message: string) {
+      setError(message);
+      const input = form.elements.namedItem(field);
+      if (input instanceof HTMLInputElement) input.focus();
+    }
+
+    const count = Number(quantity);
+    if (!Number.isSafeInteger(count) || count < 1 || count > selected.stock) {
+      reject("quantity", `Choose a quantity between 1 and ${selected.stock}.`);
+      return;
+    }
+    const data = new FormData(form);
     const firstName = String(data.get("firstName") ?? "").trim();
     const lastName = String(data.get("lastName") ?? "").trim();
     const phone = String(data.get("phone") ?? "").trim();
     const namePattern = /^[\p{L}\p{M}]+(?:[ .’'ʼ-][\p{L}\p{M}]+)*$/u;
-    if (!namePattern.test(firstName) || !namePattern.test(lastName)) {
-      setError("Enter a valid first and last name.");
+    if (!namePattern.test(firstName) || firstName.length > 80) {
+      reject("firstName", "Enter a valid first name.");
+      return;
+    }
+    if (!namePattern.test(lastName) || lastName.length > 80) {
+      reject("lastName", "Enter a valid last name.");
       return;
     }
     if (
       !/^\+?[\d(). -]+$/.test(phone) ||
       !/^\d{7,15}$/.test(phone.replace(/\D/g, ""))
     ) {
-      setError("Enter a valid phone number with 7 to 15 digits.");
+      reject("phone", "Enter a valid phone number with 7 to 15 digits.");
       return;
     }
+    const emailInput = form.elements.namedItem("email") as HTMLInputElement;
+    const emailError = validateEmail(emailInput);
+    if (emailError) {
+      reject("email", emailError);
+      return;
+    }
+
     pending.current = true;
     setReserving(true);
     setError("");
@@ -86,12 +86,12 @@ export function EventTicketOrder({
         firstName,
         lastName,
         phone,
-        email: String(data.get("email") ?? "").trim(),
+        email: emailInput.value.trim(),
       });
       navigate("/my-tickets");
     } catch (failure) {
       setError(
-        orderError(
+        apiErrorMessage(
           failure,
           "Couldn’t confirm the reservation. Check My tickets before trying again.",
         ),
@@ -126,6 +126,7 @@ export function EventTicketOrder({
       ) : (
         <form
           className="order-form"
+          noValidate
           onSubmit={reserve}
           onChange={() => setError("")}
         >
@@ -155,6 +156,7 @@ export function EventTicketOrder({
             Quantity
             <input
               type="number"
+              name="quantity"
               min={1}
               max={selected.stock}
               step={1}
@@ -210,7 +212,7 @@ export function EventTicketOrder({
                     type="email"
                     autoComplete="email"
                     defaultValue={email}
-                    maxLength={254}
+                    maxLength={maxEmailLength}
                     required
                   />
                 </label>

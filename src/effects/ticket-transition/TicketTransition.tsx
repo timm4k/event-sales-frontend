@@ -1,4 +1,9 @@
-import { useCallback, useLayoutEffect, useRef, type CSSProperties } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+} from "react";
 import { ticketTransitionMs } from "./ticketMotion";
 import { createTicketTransitionRenderer } from "./ticketTransitionRenderer";
 
@@ -39,8 +44,8 @@ export function TicketTransition({ onFinish }: { onFinish: () => void }) {
 
     function follow(event: PointerEvent) {
       if (event.pointerType === "touch") return;
-      cursorX = event.clientX / window.innerWidth * 2 - 1;
-      cursorY = 1 - event.clientY / window.innerHeight * 2;
+      cursorX = (event.clientX / window.innerWidth) * 2 - 1;
+      cursorY = 1 - (event.clientY / window.innerHeight) * 2;
     }
 
     const draw = (now: number) => {
@@ -51,7 +56,8 @@ export function TicketTransition({ onFinish }: { onFinish: () => void }) {
 
       if (renderer) {
         if (renderer.draw(progress, x, y)) {
-          if (stage.dataset.renderer !== "webgl") stage.dataset.renderer = "webgl";
+          if (stage.dataset.renderer !== "webgl")
+            stage.dataset.renderer = "webgl";
         } else {
           renderer.dispose();
           renderer = null;
@@ -90,13 +96,21 @@ export function TicketTransition({ onFinish }: { onFinish: () => void }) {
       ref={dialog}
       className="ticket-transition"
       aria-label="Opening events"
-      style={{ "--ticket-transition-duration": `${ticketTransitionMs}ms` } as CSSProperties}
+      style={
+        {
+          "--ticket-transition-duration": `${ticketTransitionMs}ms`,
+        } as CSSProperties
+      }
       onCancel={(event) => {
         event.preventDefault();
         finish();
       }}
     >
-      <canvas ref={surface} className="ticket-transition-canvas" aria-hidden="true" />
+      <canvas
+        ref={surface}
+        className="ticket-transition-canvas"
+        aria-hidden="true"
+      />
       <div className="ticket-transition-fallback" aria-hidden="true">
         {fallbackTickets.map((className, index) => (
           <div className={`transition-ticket ${className}`} key={className}>

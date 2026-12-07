@@ -90,7 +90,14 @@ export function createTicketTransitionRenderer(canvas: HTMLCanvasElement) {
   gl.useProgram(program);
   gl.bindTexture(gl.TEXTURE_2D, print);
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, createPrint());
+  gl.texImage2D(
+    gl.TEXTURE_2D,
+    0,
+    gl.RGBA,
+    gl.RGBA,
+    gl.UNSIGNED_BYTE,
+    createPrint(),
+  );
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.uniform1i(gl.getUniformLocation(program, "uPrint"), 0);
@@ -103,7 +110,10 @@ export function createTicketTransitionRenderer(canvas: HTMLCanvasElement) {
     ["uStockHighlight", "--transition-stock-highlight"],
     ["uInk", "--transition-ink"],
   ]) {
-    const rgb = Number.parseInt(palette.getPropertyValue(token).trim().slice(1), 16);
+    const rgb = Number.parseInt(
+      palette.getPropertyValue(token).trim().slice(1),
+      16,
+    );
     gl.uniform3f(
       uniform(uniformName),
       (rgb >> 16) / 255,
@@ -126,7 +136,11 @@ export function createTicketTransitionRenderer(canvas: HTMLCanvasElement) {
       if (gl.isContextLost()) return false;
       const width = Math.max(1, canvas.clientWidth);
       const height = Math.max(1, canvas.clientHeight);
-      const ratio = Math.min(window.devicePixelRatio || 1, 1.35, Math.sqrt(1_200_000 / (width * height)));
+      const ratio = Math.min(
+        window.devicePixelRatio || 1,
+        1.35,
+        Math.sqrt(1_200_000 / (width * height)),
+      );
       const pixelWidth = Math.max(1, Math.round(width * ratio));
       const pixelHeight = Math.max(1, Math.round(height * ratio));
       if (canvas.width !== pixelWidth) canvas.width = pixelWidth;

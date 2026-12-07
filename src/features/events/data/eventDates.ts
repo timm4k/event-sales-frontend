@@ -28,10 +28,6 @@ export function kyivMinute(now = new Date()) {
   return kyivDateTime.format(now).replace(" ", "T");
 }
 
-export function isUpcoming(start: number, now: number) {
-  return start >= now;
-}
-
 export function validDateTime(value: string) {
   if (!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(value)) return false;
   const timestamp = value.replace(" ", "T");

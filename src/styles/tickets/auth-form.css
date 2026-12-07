@@ -95,8 +95,7 @@
   color: var(--auth-error);
 }
 
-.auth-hint,
-.auth-status {
+.auth-hint {
   color: #f5e3ff;
 }
 
@@ -108,14 +107,6 @@
   font: inherit;
   font-weight: 750;
   cursor: pointer;
-}
-
-.auth-status {
-  font-size: 0.9rem;
-}
-
-.auth-status:empty {
-  display: none;
 }
 
 .auth-resend {

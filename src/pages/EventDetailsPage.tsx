@@ -7,10 +7,8 @@ import { CatalogIcon } from "../features/events/components/CatalogIcon";
 import { EventArtwork } from "../features/events/components/EventArtwork";
 import { formatEventDate } from "../features/events/data/eventDates";
 import { formatOrderPrice } from "../features/events/data/ordersApi";
-import {
-  EventTicketOrder,
-  useTicketOffers,
-} from "../features/events/components/EventTicketOrder";
+import { EventTicketOrder } from "../features/events/components/EventTicketOrder";
+import { useTicketOffers } from "../features/events/data/useTicketOffers";
 import { eventExpiry, type Event } from "../features/events/data/events";
 import { loadEventDetails } from "../features/events/data/eventsApi";
 import { useEventFavorites } from "../features/events/data/useEventFavorites";

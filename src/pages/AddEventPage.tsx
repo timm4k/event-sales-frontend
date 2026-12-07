@@ -1,3 +1,5 @@
+import { apiErrorMessage } from "../api/apiResponse";
+import { validateTicketOffer } from "../features/events/data/validateTicketOffer";
 import { EventTicketDraftFields } from "../features/events/components/EventTicketDraftFields";
 import { createTicketOffer } from "../features/events/data/ordersApi";
 import { EventDatePicker } from "../features/events/components/EventDatePicker";
@@ -16,12 +18,17 @@ import { EventDraftPreview } from "../features/events/components/EventDraftPrevi
 import { CatalogIcon } from "../features/events/components/CatalogIcon";
 import { CatalogSubpage } from "../features/events/components/CatalogSubpage";
 import {
+  clearLocalEventDraft,
   loadEventDraft,
+  parseOrganizers,
   saveEventDraft,
   type EventDraft,
 } from "../features/events/data/eventDraft";
 import { kyivMinute } from "../features/events/data/eventDates";
-import { validateEventDraft } from "../features/events/data/validateEventDraft";
+import {
+  eventFieldLimits,
+  validateEventDraft,
+} from "../features/events/data/validateEventDraft";
 import {
   categories,
   eventPath,
@@ -43,8 +50,8 @@ type DraftNotice =
   | { status: "saved"; revision: number }
   | { status: "failed"; message: string };
 
-export function AddEventPage({ profileId }: { profileId?: string }) {
-  return <EventDraftEditor key={profileId ?? ""} profileId={profileId} />;
+export function AddEventPage() {
+  return <EventDraftEditor />;
 }
 
 export function EditEventPage() {
@@ -125,17 +132,9 @@ function eventDraft(event: Event): EventDraft {
   };
 }
 
-function EventDraftEditor({
-  profileId,
-  existing,
-}: {
-  profileId?: string;
-  existing?: Event;
-}) {
+function EventDraftEditor({ existing }: { existing?: Event }) {
   const [original] = useState(() => (existing ? eventDraft(existing) : null));
-  const [draft, setDraft] = useState(
-    () => original ?? loadEventDraft(profileId),
-  );
+  const [draft, setDraft] = useState(() => original ?? loadEventDraft());
   const [notice, setNotice] = useState<DraftNotice | null>(null);
   const [validation, setValidation] = useState<{
     fields: string[];
@@ -150,8 +149,16 @@ function EventDraftEditor({
   const [publishing, setPublishing] = useState(false);
   const publishInProgress = useRef(false);
   const [publishedId, setPublishedId] = useState<string | null>(null);
+  const ticketError = validation?.fields.some(
+    (field) => field === "tickets" || field.startsWith("ticket-"),
+  )
+    ? validation.message
+    : undefined;
 
-  function updateDraft(field: Exclude<keyof EventDraft, "tickets">, value: string) {
+  function updateDraft(
+    field: Exclude<keyof EventDraft, "tickets">,
+    value: string,
+  ) {
     setDraft((current) => ({ ...current, [field]: value }));
     setNotice(null);
     setValidation(null);
@@ -225,22 +232,31 @@ function EventDraftEditor({
     }
 
     if (publishing) {
-      if (!existing) {
-        for (const [index, ticket] of next.tickets.entries()) {
-          const title = ticket.title.trim();
-          const price = Number(ticket.price);
-          const stock = Number(ticket.stock);
-          const field = !title || title.length > 80 ? "title"
-            : !/^\d+(\.\d{1,2})?$/.test(ticket.price) || !Number.isFinite(price) ? "price"
-            : !Number.isInteger(stock) || stock < 1 || stock > 2147483647 ? "stock"
-            : null;
-          if (field) {
-            setValidation({ fields: [], message: `Check the ${field} for ticket type ${index + 1}.` });
-            const input = form.elements.namedItem(`ticket-${ticket.id}-${field}`);
-            if (input instanceof HTMLElement) input.focus();
-            return;
-          }
+      if (!existing && !next.tickets.length) {
+        setNotice(null);
+        setValidation({
+          fields: ["tickets"],
+          message: "Add at least one ticket type before publishing.",
+        });
+        const addTicket = form.elements.namedItem("tickets");
+        if (addTicket instanceof HTMLButtonElement) addTicket.focus();
+        return;
+      }
+      const offers = [];
+      for (const [index, ticket] of (existing ? [] : next.tickets).entries()) {
+        const result = validateTicketOffer(ticket);
+        if (!result.offer) {
+          const name = `ticket-${ticket.id}-${result.field}`;
+          setNotice(null);
+          setValidation({
+            fields: [name],
+            message: `Ticket type ${index + 1}. ${result.message}`,
+          });
+          const input = form.elements.namedItem(name);
+          if (input instanceof HTMLElement) input.focus();
+          return;
         }
+        offers.push(result.offer);
       }
       setNotice(null);
       if (!accessToken) {
@@ -255,6 +271,7 @@ function EventDraftEditor({
       setPublishing(true);
       setValidation(null);
       try {
+        const organizers = parseOrganizers(next.organizers);
         if (existing && original) {
           const id = existing.id;
           const changes = {
@@ -276,14 +293,7 @@ function EventDraftEditor({
               throw new Error("The API did not remove the end time.");
           }
           if (next.organizers !== original.organizers) {
-            await updateEventOrganizers(
-              id,
-              next.organizers
-                .split(",")
-                .map((name) => name.trim())
-                .filter(Boolean),
-              accessToken,
-            );
+            await updateEventOrganizers(id, organizers, accessToken);
           }
           if (next.photo !== original.photo) {
             if (next.photo) await uploadEventImage(id, next.photo, accessToken);
@@ -304,38 +314,42 @@ function EventDraftEditor({
           accessToken,
         );
         setPublishedId(id);
-
-        const organizers = next.organizers
-          .split(",")
-          .map((name) => name.trim())
-          .filter(Boolean);
+        clearLocalEventDraft();
         const missing: string[] = [];
-        for (const ticket of next.tickets) {
+        for (const ticket of offers) {
           try {
-            await createTicketOffer(id, Number(ticket.price), Number(ticket.stock), accessToken, ticket.title.trim());
-          } catch {
-            missing.push(`ticket “${ticket.title.trim()}”`);
+            await createTicketOffer(
+              id,
+              ticket.price,
+              ticket.stock,
+              accessToken,
+              ticket.title,
+            );
+          } catch (error) {
+            missing.push(
+              `“${ticket.title}” could not be added. ${apiErrorMessage(error, "Check My events before retrying.")}`,
+            );
           }
         }
         if (organizers.length) {
           try {
             await updateEventOrganizers(id, organizers, accessToken);
           } catch {
-            missing.push("organizers");
+            missing.push("The organizers could not be saved.");
           }
         }
         if (next.photo) {
           try {
             await uploadEventImage(id, next.photo, accessToken);
           } catch {
-            missing.push("the photo");
+            missing.push("The photo could not be saved.");
           }
         }
 
         if (missing.length) {
           setValidation({
             fields: [],
-            message: `Event published, but ${missing.join(" and ")} could not be saved.`,
+            message: `Event published.\n${missing.join("\n")}`,
           });
         } else {
           navigate("/events/my");
@@ -344,7 +358,8 @@ function EventDraftEditor({
         setValidation({
           fields: [],
           message:
-            error instanceof Error
+            error instanceof Error &&
+            !(error instanceof TypeError || error instanceof SyntaxError)
               ? error.message
               : existing
                 ? "Unable to save this event."
@@ -359,7 +374,7 @@ function EventDraftEditor({
 
     setValidation(null);
     try {
-      saveEventDraft(next, profileId);
+      saveEventDraft(next);
       setDraft(next);
       setNotice((previous) => ({
         status: "saved",
@@ -389,9 +404,7 @@ function EventDraftEditor({
               <p>
                 {existing
                   ? "Update the details shown on your event page."
-                  : profileId
-                    ? "Drafts for this profile are saved on this device."
-                    : "Guest drafts are saved on this device."}
+                  : "Drafts are saved on this device."}
               </p>
             </header>
             <label className="workspace-field workspace-field-wide">
@@ -403,7 +416,7 @@ function EventDraftEditor({
                 aria-invalid={validation?.fields.includes("title") || undefined}
                 value={draft.title}
                 required
-                maxLength={120}
+                maxLength={eventFieldLimits.title}
                 onChange={(event) => updateDraft("title", event.target.value)}
               />
             </label>
@@ -455,7 +468,7 @@ function EventDraftEditor({
                 }
                 value={draft.location}
                 required
-                maxLength={160}
+                maxLength={eventFieldLimits.location}
                 onChange={(event) =>
                   updateDraft("location", event.target.value)
                 }
@@ -466,7 +479,7 @@ function EventDraftEditor({
               <input
                 id="draft-organizers"
                 value={draft.organizers}
-                maxLength={500}
+                maxLength={eventFieldLimits.organizers}
                 aria-describedby="draft-organizers-hint"
                 onChange={(event) =>
                   updateDraft("organizers", event.target.value)
@@ -478,12 +491,17 @@ function EventDraftEditor({
             </div>
           </section>
           {!existing && (
-            <EventTicketDraftFields tickets={draft.tickets} disabled={publishing || Boolean(publishedId)}
+            <EventTicketDraftFields
+              tickets={draft.tickets}
+              error={ticketError}
+              invalidFields={validation?.fields ?? []}
+              disabled={publishing || Boolean(publishedId)}
               onChange={(tickets) => {
                 setDraft((current) => ({ ...current, tickets }));
                 setNotice(null);
                 setValidation(null);
-              }} />
+              }}
+            />
           )}
           <section
             className="draft-fields"
@@ -508,7 +526,7 @@ function EventDraftEditor({
                 rows={4}
                 value={draft.description}
                 required
-                maxLength={2000}
+                maxLength={eventFieldLimits.description}
                 onChange={(event) =>
                   updateDraft("description", event.target.value)
                 }
@@ -608,7 +626,7 @@ function EventDraftEditor({
                 </Link>
               </>
             )}
-            {validation && (
+            {validation && !ticketError && (
               <p className="workspace-field-wide" role="alert">
                 {validation.message}
               </p>

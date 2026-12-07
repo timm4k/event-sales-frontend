@@ -26,32 +26,6 @@
   background: color-mix(in srgb, var(--danger) 12%, var(--card));
 }
 
-.event-delete-dialog {
-  width: min(calc(100% - 2rem), 29rem);
-  padding: clamp(1.25rem, 4vw, 2rem);
-}
-
-.event-delete-dialog::backdrop {
-  background: rgb(14 6 25 / 62%);
-}
-
-.event-delete-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.65rem;
-  margin-block-start: 1.25rem;
-}
-
-.event-delete-actions button:disabled {
-  opacity: 0.7;
-  cursor: wait;
-}
-
-.event-delete-dialog .event-delete-error {
-  color: var(--danger);
-}
-
 .my-events-notice {
   margin-block-start: 1.25rem;
   color: var(--on-scene);

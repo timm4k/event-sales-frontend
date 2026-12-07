@@ -30,7 +30,7 @@ export function EventDatePicker({
   onChange: (field: "beginAt" | "endAt", value: string) => void;
 }) {
   const [day, startTime = ""] = start.split(" ");
-  const endTime = end.split(" ")[1] ?? "";
+  const [endDay, endTime = ""] = end.split(" ");
   const today = min.slice(0, 10);
   const [month, setMonth] = useState(() => new Date(`${day || today}T12:00`));
   const selected = day ? new Date(`${day}T12:00`) : null;
@@ -46,7 +46,9 @@ export function EventDatePicker({
 
   function selectDay(nextDay: string) {
     onChange("beginAt", `${nextDay} ${startTime}`);
-    if (endTime) onChange("endAt", `${nextDay} ${endTime}`);
+    if (endTime && (!endDay || endDay === day || endDay < nextDay)) {
+      onChange("endAt", `${nextDay} ${endTime}`);
+    }
   }
 
   return (
@@ -154,10 +156,23 @@ export function EventDatePicker({
                 disabled={!day}
                 onChange={(event) => {
                   const time = formatTimeInput(event.target.value);
-                  onChange("endAt", time ? `${day} ${time}` : "");
+                  onChange("endAt", time ? `${endDay || day} ${time}` : "");
                 }}
               />
             </label>
+            {endTime && (
+              <label>
+                <span>End date</span>
+                <input
+                  type="date"
+                  min={day}
+                  value={endDay || day}
+                  onChange={(event) =>
+                    onChange("endAt", `${event.target.value || day} ${endTime}`)
+                  }
+                />
+              </label>
+            )}
           </div>
           <div className="event-date-footer">
             <small>Kyiv time (Europe/Kyiv)</small>

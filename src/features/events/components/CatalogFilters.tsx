@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { useSearchParams } from "react-router";
 import { CatalogIcon } from "./CatalogIcon";
-import { categories } from "../data/events";
+import { categories, type Event } from "../data/events";
 
 export function useFilterParams() {
   const [params, setParams] = useSearchParams();
@@ -26,6 +26,14 @@ export const matchesSearch = (
     .join(" ")
     .toLocaleLowerCase("en-GB")
     .includes(query.trim().toLocaleLowerCase("en-GB"));
+
+export function matchesCatalogEvent(
+  event: Event,
+  { query, category }: Pick<ReturnType<typeof useFilterParams>, "query" | "category">,
+) {
+  return (!category || event.category === category) &&
+    matchesSearch(query, event.title, event.location, event.description, event.category);
+}
 
 export function CatalogFilters({
   filters,

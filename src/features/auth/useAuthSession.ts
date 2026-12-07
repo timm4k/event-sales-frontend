@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 import { refreshSession } from "./authApi";
 
 const sessionKey = "tiqora.signed-in";
+const verifiedSession = "verified-login-v2";
 const emailKey = "tiqora.sessionEmail";
 
 function hasSession() {
   try {
-    return localStorage.getItem(sessionKey) === "1";
+    return localStorage.getItem(sessionKey) === verifiedSession;
   } catch {
     return false;
   }
@@ -32,11 +33,11 @@ export function useAuthSession() {
           if (nextEmail) sessionStorage.setItem(emailKey, nextEmail);
           else sessionStorage.removeItem(emailKey);
         } catch {
-          // The current session can still use the email in memory.
+          // current session can still use the email in memory
         }
       }
       try {
-        if (token) localStorage.setItem(sessionKey, "1");
+        if (token) localStorage.setItem(sessionKey, verifiedSession);
         else localStorage.removeItem(sessionKey);
       } catch {
         // current tab can still use the in-memory session

@@ -10,6 +10,12 @@ coverage/
 !.env.example
 !.env.*.example
 *.local
+.vercel/
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
 
 *.log
 .DS_Store

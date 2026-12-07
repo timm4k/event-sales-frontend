@@ -1,5 +1,7 @@
+import { ticketFieldNames, ticketFields, validateTicketOffer, type TicketField } from "../data/validateTicketOffer";
+import { apiErrorMessage } from "../../../api/apiResponse";
 import { useRef, useState, type FormEvent } from "react";
-import { createTicketOffer, orderError } from "../data/ordersApi";
+import { createTicketOffer } from "../data/ordersApi";
 
 export function TicketOfferForm({
   eventId,
@@ -11,6 +13,7 @@ export function TicketOfferForm({
   const inProgress = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [invalidField, setInvalidField] = useState<TicketField>();
   const [notice, setNotice] = useState("");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -18,26 +21,23 @@ export function TicketOfferForm({
     if (inProgress.current) return;
     const form = event.currentTarget;
     const data = new FormData(form);
-    const title = String(data.get("title") ?? "").trim();
-    if (!title) {
-      setError("Enter a ticket title.");
+    const result = validateTicketOffer({
+      title: String(data.get("title") ?? ""),
+      price: String(data.get("price") ?? ""),
+      stock: String(data.get("stock") ?? ""),
+    });
+    setNotice("");
+    setInvalidField(result.field);
+    if (!result.offer) {
+      setError(result.message);
+      const field = form.elements.namedItem(result.field);
+      if (field instanceof HTMLInputElement) field.focus();
       return;
     }
-    const price = Number(data.get("price"));
-    const stock = Number(data.get("stock"));
-    if (
-      !Number.isFinite(price) ||
-      price < 0 ||
-      !Number.isSafeInteger(stock) ||
-      stock < 1
-    ) {
-      setError("Enter a valid price and a positive whole quantity.");
-      return;
-    }
+    const { title, price, stock } = result.offer;
     inProgress.current = true;
     setBusy(true);
     setError("");
-    setNotice("");
     try {
       const ticket = await createTicketOffer(
         eventId,
@@ -52,7 +52,7 @@ export function TicketOfferForm({
       form.reset();
     } catch (failure) {
       setError(
-        orderError(
+        apiErrorMessage(
           failure,
           "Couldn’t confirm that the tickets were added. Check the event’s ticket list before trying again.",
         ),
@@ -66,39 +66,25 @@ export function TicketOfferForm({
   return (
     <details className="ticket-offer-editor">
       <summary className="workspace-secondary-button">Add tickets</summary>
-      <form className="order-form" onSubmit={submit}>
-        <label>
-          Ticket title
-          <input
-            name="title"
-            required
-            type="text"
-            maxLength={80}
-            disabled={busy}
-          />
-        </label>
-        <label>
-          Price
-          <input
-            name="price"
-            type="number"
-            min={0}
-            step={0.01}
-            required
-            disabled={busy}
-          />
-        </label>
-        <label>
-          Stock
-          <input
-            name="stock"
-            type="number"
-            min={1}
-            step={1}
-            required
-            disabled={busy}
-          />
-        </label>
+      <form className="order-form" noValidate onSubmit={submit}>
+        {ticketFieldNames.map((field) => (
+          <label key={field}>
+            {ticketFields[field].label}
+            <input
+              {...ticketFields[field].attributes}
+              name={field}
+              required
+              disabled={busy}
+              aria-invalid={invalidField === field}
+              onChange={() => {
+                if (invalidField) {
+                  setInvalidField(undefined);
+                  setError("");
+                }
+              }}
+            />
+          </label>
+        ))}
         <button className="primary-link" type="submit" disabled={busy}>
           {busy ? "Adding…" : "Create ticket offer"}
         </button>

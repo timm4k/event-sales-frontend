@@ -1,4 +1,4 @@
-:is(.event-artwork, .event-poster-stock) {
+.event-artwork {
   --poster-start: #e48dff;
   --poster-end: #5133c0;
 }
@@ -23,15 +23,12 @@
   --poster-end: #4231ca;
 }
 
-:is(.event-artwork, .event-poster-stock):is(
-  [data-category="Culture"],
-  [data-category="Art"]
-) {
+.event-artwork:is([data-category="Culture"], [data-category="Art"]) {
   --poster-start: #ffb5ec;
   --poster-end: #9443d7;
 }
 
-:is(.event-artwork, .event-poster-stock):is(
+.event-artwork:is(
   [data-category="Business"],
   [data-category="Food"],
   [data-category="Sports"]

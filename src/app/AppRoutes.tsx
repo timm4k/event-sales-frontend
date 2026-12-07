@@ -1,3 +1,5 @@
+import { FinishSignupPage } from "../pages/FinishSignupPage";
+import { finishSignupPath } from "../features/auth/authApi";
 import { ConfirmEmailPage } from "../pages/ConfirmEmailPage";
 import { useAuthSession } from "../features/auth/useAuthSession";
 import { AllEventsLink } from "../features/events/components/AllEventsLink";
@@ -31,6 +33,7 @@ export function AppRoutes() {
       <Routes>
         <Route element={<SiteLayout />}>
           <Route index element={<HomePage />} />
+          <Route path={finishSignupPath} element={<FinishSignupPage />} />
           <Route path="confirm-email" element={<ConfirmEmailPage />} />
           <Route path="events">
             <Route index element={<EventsPage />} />

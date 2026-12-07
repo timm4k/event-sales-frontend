@@ -43,3 +43,11 @@ export function expiredEvents(items: readonly Event[], now: number) {
     .sort((left, right) => right.timestamp - left.timestamp)
     .map(({ event }) => event);
 }
+
+export function activeEventsByStart(items: readonly Event[], now: number) {
+  return items
+    .filter((event) => eventExpiry(event) > now)
+    .sort(
+      (left, right) => Date.parse(left.beginAt) - Date.parse(right.beginAt),
+    );
+}

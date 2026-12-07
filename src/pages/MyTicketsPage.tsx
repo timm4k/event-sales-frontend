@@ -1,3 +1,4 @@
+import { apiErrorMessage } from "../api/apiResponse";
 import { TicketDialog } from "../components/controls/TicketDialog";
 import {
   CatalogFilters,
@@ -18,7 +19,6 @@ import {
   formatOrderPrice,
   loadOrders,
   loadTicketOffers,
-  orderError,
   type Order,
   type OrderAction,
 } from "../features/events/data/ordersApi";
@@ -159,7 +159,7 @@ function OrderHistory({
       },
       (failure) => {
         if (!controller.signal.aborted)
-          setError(orderError(failure, "Unable to load your orders."));
+          setError(apiErrorMessage(failure, "Unable to load your orders."));
       },
     );
     return () => controller.abort();
@@ -180,7 +180,7 @@ function OrderHistory({
       setConfirmation(null);
     } catch (failure) {
       setActionError(
-        orderError(
+        apiErrorMessage(
           failure,
           "Couldn’t confirm the change. Reload My tickets to check the order status.",
         ),

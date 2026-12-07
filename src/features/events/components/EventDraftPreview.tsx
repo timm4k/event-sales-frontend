@@ -2,7 +2,7 @@ import { FoilSurface } from "../../../effects/FoilSurface";
 import { CatalogIcon } from "./CatalogIcon";
 import { EventArtwork } from "./EventArtwork";
 import { validDateTime } from "../data/eventDates";
-import type { EventDraft } from "../data/eventDraft";
+import { parseOrganizers, type EventDraft } from "../data/eventDraft";
 
 const previewDate = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -16,10 +16,7 @@ const previewDate = new Intl.DateTimeFormat("en-GB", {
 export function EventDraftPreview({ draft }: { draft: EventDraft }) {
   const date = draft.beginAt.trim();
   const dateTime = validDateTime(date) ? date.replace(" ", "T") : "";
-  const organizers = draft.organizers
-    .split(",")
-    .map((name) => name.trim())
-    .filter(Boolean);
+  const organizers = parseOrganizers(draft.organizers);
 
   return (
     <aside className="draft-preview" aria-labelledby="draft-preview-title">
