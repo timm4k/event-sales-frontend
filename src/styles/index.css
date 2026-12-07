@@ -18,6 +18,8 @@
 @import "./events/catalog-dock.css";
 @import "./effects/gnomon.css";
 @import "./events/catalog-subpages.css";
+@import "./events/my-events.css";
+@import "./events/profile.css";
 @import "./events/event-draft-editor.css";
 @import "./events/event-draft-preview.css";
 @import "./events/event-date-picker.css";

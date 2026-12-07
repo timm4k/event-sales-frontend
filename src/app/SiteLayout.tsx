@@ -17,7 +17,9 @@ export function SiteLayout() {
   const catalogPage = [
     "/events",
     "/events/new",
+    "/events/my",
     "/my-tickets",
+    "/profile",
     "/events/expired",
   ].includes(pathname.replace(/\/$/, ""));
   const [params, setParams] = useSearchParams();

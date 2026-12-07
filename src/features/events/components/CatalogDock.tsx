@@ -1,13 +1,17 @@
+import { useContext } from "react";
 import { Link, NavLink, useMatch, useSearchParams } from "react-router";
+import { AuthSessionContext } from "../../auth/AuthSessionContext";
 import { authSearchParams } from "../../auth/authLocation";
 import { CatalogIcon } from "./CatalogIcon";
 
 const destinations = [
+  { path: "/events/my", label: "My events", icon: "ticket" },
   { path: "/events/expired", label: "Expired events", icon: "history" },
   { path: "/", label: "Home", icon: "home" },
 ] as const;
 
 export function CatalogDock() {
+  const { accessToken } = useContext(AuthSessionContext);
   const isCatalog = Boolean(useMatch({ path: "/events", end: true }));
   const [searchParams] = useSearchParams();
   const favoritesOnly = isCatalog && searchParams.has("favorites");
@@ -36,17 +40,22 @@ export function CatalogDock() {
         <CatalogIcon name="ticket" />
         <span>My tickets</span>
       </NavLink>
-      <Link
-        className="dock-button"
-        to={{ search: authSearchParams(searchParams, "login").toString() }}
-        preventScrollReset
-        aria-label="Profile"
-        title="Profile"
-        aria-haspopup="dialog"
-      >
-        <CatalogIcon name="profile" />
-        <span>Profile</span>
-      </Link>
+      {accessToken ? (
+        <NavLink className="dock-button" to="/profile" end>
+          <CatalogIcon name="profile" />
+          <span>Profile</span>
+        </NavLink>
+      ) : (
+        <Link
+          className="dock-button"
+          to={{ search: authSearchParams(searchParams, "login").toString() }}
+          preventScrollReset
+          aria-haspopup="dialog"
+        >
+          <CatalogIcon name="profile" />
+          <span>Profile</span>
+        </Link>
+      )}
       <details
         className="dock-more"
         onBlur={(event) => {

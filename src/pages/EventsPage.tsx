@@ -1,17 +1,23 @@
 import { AllEventsLink } from "../features/events/components/AllEventsLink";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import { CatalogEmptyState } from "../features/events/components/CatalogEmptyState";
 import { CatalogIcon } from "../features/events/components/CatalogIcon";
 import { EventCard } from "../features/events/components/EventCard";
+import { getCachedCatalog, loadCatalog } from "../features/events/data/eventsApi";
 import { isUpcoming } from "../features/events/data/eventDates";
 import {
   categories,
   events,
   expiredEvents,
+  type Event,
 } from "../features/events/data/events";
 
 const favoritesKey = "tiqora.favoriteEvents";
+
+type CatalogRequest =
+  | { status: "loading" | "failed" }
+  | { status: "ready"; items: Event[] };
 
 function loadFavorites(): string[] {
   try {
@@ -29,11 +35,55 @@ function loadFavorites(): string[] {
 export function EventsPage({ expiredOnly = false }: { expiredOnly?: boolean }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [favorites, setFavorites] = useState(loadFavorites);
+  const [catalog, setCatalog] = useState<CatalogRequest>(() => {
+    const items = getCachedCatalog();
+    return items ? { status: "ready", items } : { status: "loading" };
+  });
   const category = searchParams.get("category") ?? "";
   const query = searchParams.get("q") ?? "";
   const favoritesOnly = !expiredOnly && searchParams.has("favorites");
+  const showLiveCatalog = !expiredOnly && !favoritesOnly;
+
+  useEffect(() => {
+    if (!showLiveCatalog) return;
+
+    const cached = getCachedCatalog();
+    if (cached) {
+      setCatalog({ status: "ready", items: cached });
+      return;
+    }
+
+    let subscribed = true;
+    setCatalog((current) =>
+      current.status === "ready" ? current : { status: "loading" },
+    );
+    void loadCatalog().then(
+      (items) => {
+        if (subscribed) setCatalog({ status: "ready", items });
+      },
+      (error) => {
+        if (!subscribed) return;
+        console.error("Could not load the event catalog", error);
+        setCatalog((current) =>
+          current.status === "ready" ? current : { status: "failed" },
+        );
+      },
+    );
+
+    return () => {
+      subscribed = false;
+    };
+  }, [showLiveCatalog]);
+
   const now = Date.now();
-  const source = expiredOnly ? expiredEvents(events) : events;
+  const source = showLiveCatalog
+    ? catalog.status === "ready" ? catalog.items : []
+    : expiredOnly ? expiredEvents(events) : events;
+  const availableCategories = showLiveCatalog
+    ? Array.from(new Set(source.map((event) => event.category)))
+    : categories;
+  const loading = showLiveCatalog && catalog.status === "loading";
+  const showResults = !showLiveCatalog || catalog.status === "ready";
   const term = query.trim().toLocaleLowerCase("en-GB");
   const matchingEvents = source.filter(
     (event) =>
@@ -122,21 +172,24 @@ export function EventsPage({ expiredOnly = false }: { expiredOnly?: boolean }) {
           }
         >
           <option value="">All categories</option>
-          {category && !categories.includes(category) && (
+          {category && !availableCategories.includes(category) && (
             <option value={category}>{category}</option>
           )}
-          {categories.map((item) => (
+          {availableCategories.map((item) => (
             <option key={item} value={item}>
               {item}
             </option>
           ))}
         </select>
       </div>
-      <p className="catalog-results" role="status">
-        {matchingEvents.length}{" "}
-        {matchingEvents.length === 1 ? "event" : "events"}
-      </p>
-      {matchingEvents.length > 0 ? (
+      {loading && <p className="catalog-results" role="status">Loading…</p>}
+      {showResults && (
+        <p className="catalog-results" role="status">
+          {matchingEvents.length}{" "}
+          {matchingEvents.length === 1 ? "event" : "events"}
+        </p>
+      )}
+      {showResults && (matchingEvents.length > 0 ? (
         <div className="event-grid">
           {matchingEvents.map((event) => (
             <EventCard
@@ -155,7 +208,7 @@ export function EventsPage({ expiredOnly = false }: { expiredOnly?: boolean }) {
           to={emptyLink}
           actionLabel={showBrowseLink ? "Browse events" : "Clear filters"}
         />
-      )}
+      ))}
     </section>
   );
 }

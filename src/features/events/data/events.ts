@@ -8,8 +8,16 @@ export type Event = {
   category: string;
   location: string;
   beginAt: string;
+  endAt?: string | null;
   organizers: string[];
   imageUrl?: string | null;
+  image?: {
+    thumb: string;
+    md: string;
+    lg: string;
+    width: number;
+    height: number;
+  } | null;
 };
 
 export const events: readonly Event[] = eventRecords;

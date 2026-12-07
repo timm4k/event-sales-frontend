@@ -1,5 +1,5 @@
 import type { EventDraft } from "./eventDraft";
-import { kyivMinute, validDateTime } from "./eventDates";
+import { kyivDateTimeToIso, validDateTime } from "./eventDates";
 
 const requiredFields = [
   ["title", "Event name"],
@@ -8,7 +8,7 @@ const requiredFields = [
   ["beginAt", "Start date and time"],
 ] as const;
 
-export function validateEventDraft(draft: EventDraft) {
+export function validateEventDraft(draft: EventDraft, publishing = false) {
   const next = {
     ...draft,
     title: draft.title.trim(),
@@ -19,17 +19,17 @@ export function validateEventDraft(draft: EventDraft) {
     description: draft.description.trim(),
   };
 
-  const missing = requiredFields.filter(([field]) => !next[field]);
-  const invalidDate = Boolean(next.beginAt && !validDateTime(next.beginAt));
-  const pastDate =
-    !invalidDate &&
-    Boolean(next.beginAt) &&
-    next.beginAt.replace(" ", "T") < kyivMinute();
-  const invalidEnd = Boolean(next.endAt &&
-    (!validDateTime(next.endAt) || (next.beginAt && next.endAt <= next.beginAt)));
+  const fields = publishing
+    ? [...requiredFields, ["category", "Category"] as const]
+    : requiredFields;
+  const missing = fields.filter(([field]) => !next[field]);
+  const beginAt = validDateTime(next.beginAt) ? kyivDateTimeToIso(next.beginAt) : null;
+  const endAt = validDateTime(next.endAt) ? kyivDateTimeToIso(next.endAt) : null;
+  const invalidDate = Boolean(next.beginAt && !beginAt);
+  const pastDate = Boolean(beginAt && Date.parse(beginAt) <= Date.now());
+  const invalidEnd = Boolean(next.endAt && (!endAt || (beginAt && endAt <= beginAt)));
   const invalidFields = new Set(missing.map(([field]) => field));
   if (invalidDate || pastDate || invalidEnd) invalidFields.add("beginAt");
-
   const details = [
     missing.length
       ? `Fill in: ${missing.map(([, label]) => label).join(", ")}.`
@@ -38,5 +38,5 @@ export function validateEventDraft(draft: EventDraft) {
     pastDate ? "The event date and time can’t be in the past." : "",
     invalidEnd ? "Enter a valid end time in HH:MM format after the start time." : "",
   ].filter(Boolean);
-  return { draft: next, invalidFields: [...invalidFields], details: details.join(" ") };
+  return { draft: next, beginAt, endAt, invalidFields: [...invalidFields], details: details.join(" ") };
 }

@@ -1,21 +1,27 @@
 import { useContext } from "react";
 import { Link, NavLink, useSearchParams } from "react-router";
 import { authSearchParams } from "../../features/auth/authLocation";
-import { AuthenticatedContext } from "../../features/auth/AuthSessionContext";
+import { AuthSessionContext } from "../../features/auth/AuthSessionContext";
 import { ThemeToggle } from "./ThemeToggle";
 import { Wordmark } from "./Wordmark";
 
 function NavigationLinks() {
-  const isAuthenticated = useContext(AuthenticatedContext);
+  const { accessToken, setAccessToken } = useContext(AuthSessionContext);
   const [params] = useSearchParams();
 
   return (
     <nav aria-label="Main navigation">
       <NavLink to="/events">Events</NavLink>
-      <Link to={{ search: authSearchParams(params, "login").toString() }}>
-        Log in
-      </Link>
-      {!isAuthenticated && (
+      {accessToken ? (
+        <button className="theme-toggle" type="button" onClick={() => setAccessToken(null)}>
+          Log out
+        </button>
+      ) : (
+        <Link to={{ search: authSearchParams(params, "login").toString() }}>
+          Log in
+        </Link>
+      )}
+      {!accessToken && (
         <Link
           className="nav-signup"
           to={{ search: authSearchParams(params, "register").toString() }}

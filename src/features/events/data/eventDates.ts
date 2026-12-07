@@ -41,3 +41,19 @@ export function validDateTime(value: string) {
     date.toISOString().slice(0, 16) === timestamp
   );
 }
+
+export function kyivDateTimeToIso(value: string) {
+  const wallTime = value.replace(" ", "T");
+  const wallTimestamp = Date.parse(wallTime + "Z");
+  if (!Number.isFinite(wallTimestamp)) return null;
+
+  let guess = wallTimestamp;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const date = new Date(guess);
+    const localTime = kyivMinute(date);
+    if (localTime === wallTime) return date.toISOString();
+    guess += wallTimestamp - Date.parse(localTime + "Z");
+  }
+
+  return null;
+}

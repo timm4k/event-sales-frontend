@@ -26,7 +26,7 @@ export function AuthDialog({ mode, onModeChange, onClose }: AuthDialogProps) {
 
   useLayoutEffect(() => {
     ref.current
-      ?.querySelector<HTMLInputElement>("#email")
+      ?.querySelector<HTMLInputElement>(mode === "register" ? "#username" : "#email")
       ?.focus({ preventScroll: true });
   }, [mode]);
 
@@ -58,7 +58,7 @@ export function AuthDialog({ mode, onModeChange, onClose }: AuthDialogProps) {
         >
           ×
         </button>
-        <AuthForm key={mode} mode={mode} onModeChange={onModeChange} />
+        <AuthForm key={mode} mode={mode} onModeChange={onModeChange} onLoggedIn={onClose} />
         <div className="auth-stub" aria-hidden="true">
           <span className="auth-stub-label brand-script">Tiqora</span>
           <span className="auth-barcode" />

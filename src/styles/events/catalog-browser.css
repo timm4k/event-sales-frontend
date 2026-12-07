@@ -53,6 +53,16 @@
   padding-inline-start: 0;
 }
 
+.catalog-browser .catalog-search:focus-visible {
+  outline: none;
+}
+
+.catalog-filters:has(.catalog-search:focus-visible) {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow: var(--raised-shadow), 0 0 0 2px
+    color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
 .catalog-browser .catalog-search::placeholder {
   color: var(--muted);
   opacity: 1;

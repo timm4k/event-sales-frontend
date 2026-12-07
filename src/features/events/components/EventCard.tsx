@@ -27,7 +27,7 @@ export function EventCard({
         <div className="card-cover">
           <EventArtwork
             category={event.category}
-            imageSrc={event.imageUrl}
+            imageSrc={event.image?.thumb ?? event.imageUrl}
             reflective
           />
         </div>

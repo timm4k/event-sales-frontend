@@ -1,0 +1,36 @@
+.profile-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 50rem);
+  gap: 1.25rem;
+}
+
+.profile-link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.65rem, 2vw, 1.25rem);
+  padding: clamp(0.9rem, 2.5vw, 1.4rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--raised-ink);
+  background: var(--raised-background);
+  box-shadow: var(--raised-shadow);
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.profile-link:hover {
+  border-color: var(--accent);
+}
+
+.profile-link-arrow {
+  color: var(--accent);
+}
+
+@media (max-width: 38rem) {
+  .profile-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

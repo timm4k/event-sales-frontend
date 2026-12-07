@@ -1,15 +1,22 @@
-import { useState, type FormEvent } from "react";
+import { useContext, useEffect, useRef, useState, type FormEvent } from "react";
 
+import { AuthSessionContext } from "./AuthSessionContext";
+import { authenticate } from "./authApi";
 import type { AuthMode } from "./authLocation";
-type Field = "email" | "password" | "confirmPassword";
+type Field = "username" | "email" | "password" | "confirmPassword";
 type Errors = Partial<Record<Field, string>>;
 
 const minimumPasswordLength = 8;
 
 function validateForm(form: HTMLFormElement, register: boolean): Errors {
   const emailInput = form.elements.namedItem("email") as HTMLInputElement;
-  const password = String(new FormData(form).get("password") ?? "");
+  const data = new FormData(form);
+  const password = String(data.get("password") ?? "");
   const errors: Errors = {};
+
+  if (register && !String(data.get("username") ?? "").trim()) {
+    errors.username = "Enter a username.";
+  }
 
   if (emailInput.validity.valueMissing) {
     errors.email = "Enter your email address.";
@@ -41,15 +48,22 @@ function validateForm(form: HTMLFormElement, register: boolean): Errors {
 export function AuthForm({
   mode,
   onModeChange,
+  onLoggedIn,
 }: {
   mode: AuthMode;
   onModeChange: (mode: AuthMode) => void;
+  onLoggedIn: () => void;
 }) {
   const register = mode === "register";
   const title = register ? "Sign up" : "Log in";
   const [errors, setErrors] = useState<Errors>({});
   const [showPassword, setShowPassword] = useState(false);
-  const [validated, setValidated] = useState(false);
+  const { setAccessToken } = useContext(AuthSessionContext);
+  const request = useRef<AbortController | null>(null);
+  const [pending, setPending] = useState(false);
+  const [authError, setAuthError] = useState("");
+
+  useEffect(() => () => request.current?.abort(), []);
 
   function checkField(field: Field, form: HTMLFormElement | null) {
     if (!form) return;
@@ -63,14 +77,15 @@ export function AuthForm({
     }));
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (request.current) return;
+    setAuthError("");
     const form = event.currentTarget;
     const next = validateForm(form, register);
     const firstError = Object.keys(next)[0];
 
     setErrors(next);
-    setValidated(!firstError);
 
     if (firstError) {
       requestAnimationFrame(() =>
@@ -78,6 +93,38 @@ export function AuthForm({
           form.elements.namedItem(firstError) as HTMLInputElement | null
         )?.focus(),
       );
+      return;
+    }
+
+    const data = new FormData(form);
+    const controller = new AbortController();
+    request.current = controller;
+    setPending(true);
+
+    try {
+      const credentials = {
+        email: String(data.get("email") ?? "").trim(),
+        password: String(data.get("password") ?? ""),
+      };
+      const token = await authenticate(
+        register
+          ? {
+              mode: "register",
+              credentials: { ...credentials, username: String(data.get("username") ?? "").trim() },
+            }
+          : { mode: "login", credentials },
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
+      setAccessToken(token);
+      onLoggedIn();
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setAuthError(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+      }
+    } finally {
+      request.current = null;
+      if (!controller.signal.aborted) setPending(false);
     }
   }
 
@@ -89,12 +136,12 @@ export function AuthForm({
       "aria-invalid": errors[field] ? true : undefined,
       "aria-describedby": errors[field] ? `${field}-error` : undefined,
       onBlur:
-        field === "email"
+        field === "email" || field === "username"
           ? undefined
           : (event: FormEvent<HTMLInputElement>) =>
               checkField(field, event.currentTarget.form),
       onChange: (event: FormEvent<HTMLInputElement>) => {
-        setValidated(false);
+        setAuthError("");
         if (errors[field] || (field === "password" && errors.confirmPassword)) {
           checkField(field, event.currentTarget.form);
         }
@@ -117,7 +164,18 @@ export function AuthForm({
         </button>
       </p>
 
-      <form className="auth-form" onSubmit={submit} noValidate>
+      <form className="auth-form" onSubmit={submit} noValidate aria-busy={pending}>
+        {register && (
+          <div className="auth-field">
+            <label htmlFor="username">Username</label>
+            <input {...fieldProps("username")} type="text" autoComplete="username" />
+            {errors.username && (
+              <p className="auth-error" id="username-error">
+                {errors.username}
+              </p>
+            )}
+          </div>
+        )}
         <div className="auth-field">
           <label htmlFor="email">Email address</label>
           <input
@@ -202,16 +260,11 @@ export function AuthForm({
           </div>
         )}
 
-        <button className="primary-link auth-submit" type="submit">
-          {title} <span aria-hidden="true">↗</span>
+        <button className="primary-link auth-submit" type="submit" disabled={pending}>
+          {pending ? (register ? "Creating account…" : "Logging in…") : title} <span aria-hidden="true">↗</span>
         </button>
 
-        <div className="auth-status" role="status">
-          {validated &&
-            (register
-              ? "Fields validated. Account creation is not available yet."
-              : "Fields validated. Log in is not available yet.")}
-        </div>
+        {authError && <p className="auth-error" role="alert">{authError}</p>}
       </form>
     </div>
   );

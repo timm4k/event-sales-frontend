@@ -1,5 +1,8 @@
 import { EventDatePicker } from "../features/events/components/EventDatePicker";
-import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useContext, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import { AuthSessionContext } from "../features/auth/AuthSessionContext";
+import { authSearchParams } from "../features/auth/authLocation";
 import { EventDraftPreview } from "../features/events/components/EventDraftPreview";
 import { CatalogSubpage } from "../features/events/components/CatalogSubpage";
 import {
@@ -8,7 +11,12 @@ import {
 } from "../features/events/data/eventDraft";
 import { kyivMinute } from "../features/events/data/eventDates";
 import { validateEventDraft } from "../features/events/data/validateEventDraft";
-import { categories } from "../features/events/data/events";
+import { categories, eventPath } from "../features/events/data/events";
+import {
+  createEvent,
+  updateEventOrganizers,
+  uploadEventImage,
+} from "../features/events/data/eventsApi";
 
 const photoTypes = ["image/jpeg", "image/png", "image/webp"];
 const photoLimit = 2 * 1024 * 1024;
@@ -26,6 +34,12 @@ function EventDraftEditor({ profileId }: { profileId?: string }) {
   const photoInput = useRef<HTMLInputElement>(null);
   const [photoError, setPhotoError] = useState("");
   const [readingPhoto, setReadingPhoto] = useState(false);
+  const { accessToken } = useContext(AuthSessionContext);
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [publishing, setPublishing] = useState(false);
+  const publishInProgress = useRef(false);
+  const [publishedId, setPublishedId] = useState<string | null>(null);
 
   function updateDraft(field: keyof typeof draft, value: string) {
     setDraft((current) => ({ ...current, [field]: value }));
@@ -60,9 +74,9 @@ function EventDraftEditor({ profileId }: { profileId?: string }) {
     reader.readAsDataURL(file);
   }
 
-  function submitEvent(event: FormEvent<HTMLFormElement>) {
+  async function submitEvent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (readingPhoto) return;
+    if (readingPhoto || publishInProgress.current || publishedId) return;
 
     const form = event.currentTarget;
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
@@ -70,7 +84,7 @@ function EventDraftEditor({ profileId }: { profileId?: string }) {
       submitter instanceof HTMLButtonElement && submitter.value === "publish";
     const action = publishing ? "publish this event" : "save this draft";
     setNotice("");
-    const { draft: next, invalidFields, details } = validateEventDraft(draft);
+    const { draft: next, beginAt, endAt, invalidFields, details } = validateEventDraft(draft, publishing);
 
     if (invalidFields.length) {
       setValidation({
@@ -86,11 +100,60 @@ function EventDraftEditor({ profileId }: { profileId?: string }) {
     }
 
     if (publishing) {
-      setValidation({
-        fields: [],
-        message:
-          "Publishing is unavailable until the organizer account is connected. You can save a draft on this device.",
-      });
+      if (!accessToken) {
+        setSearchParams(authSearchParams(searchParams, "login"), { replace: true });
+        return;
+      }
+      if (!beginAt) return;
+
+      publishInProgress.current = true;
+      setPublishing(true);
+      setValidation(null);
+      try {
+        const id = await createEvent({
+          title: next.title,
+          description: next.description,
+          category: next.category,
+          location: next.location,
+          beginAt,
+          endAt: endAt ?? undefined,
+        }, accessToken);
+        setPublishedId(id);
+
+        const organizers = next.organizers.split(",").map((name) => name.trim()).filter(Boolean);
+        const missing: string[] = [];
+        if (organizers.length) {
+          try {
+            await updateEventOrganizers(id, organizers, accessToken);
+          } catch {
+            missing.push("organizers");
+          }
+        }
+        if (next.photo) {
+          try {
+            await uploadEventImage(id, next.photo, accessToken);
+          } catch {
+            missing.push("the photo");
+          }
+        }
+
+        if (missing.length) {
+          setValidation({
+            fields: [],
+            message: `Event published, but ${missing.join(" and ")} could not be saved.`,
+          });
+        } else {
+          navigate("/events/my");
+        }
+      } catch (error) {
+        setValidation({
+          fields: [],
+          message: error instanceof Error ? error.message : "Unable to publish this event. Please try again.",
+        });
+      } finally {
+        publishInProgress.current = false;
+        setPublishing(false);
+      }
       return;
     }
 
@@ -136,10 +199,15 @@ function EventDraftEditor({ profileId }: { profileId?: string }) {
             />
           </label>
           <label className="workspace-field">
-            <span id="draft-category-label">Category</span>
+            <span id="draft-category-label">
+              Category <span aria-hidden="true">*</span>
+            </span>
             <select
               className="catalog-category"
               aria-labelledby="draft-category-label"
+              aria-required="true"
+              name="category"
+              aria-invalid={validation?.fields.includes("category") || undefined}
               value={draft.category}
               onChange={(event) => updateDraft("category", event.target.value)}
             >
@@ -253,7 +321,7 @@ function EventDraftEditor({ profileId }: { profileId?: string }) {
               className="workspace-secondary-button"
               type="submit"
               value="draft"
-              disabled={readingPhoto}
+              disabled={readingPhoto || publishing || Boolean(publishedId)}
             >
               Save draft
             </button>
@@ -261,10 +329,16 @@ function EventDraftEditor({ profileId }: { profileId?: string }) {
               className="primary-link"
               type="submit"
               value="publish"
-              disabled={readingPhoto}
+              disabled={readingPhoto || publishing || Boolean(publishedId)}
             >
-              Publish event
+              {publishing ? "Publishing…" : "Publish event"}
             </button>
+            {publishedId && !publishing && (
+              <>
+                <Link className="text-link" to={eventPath(publishedId)}>View event</Link>
+                <Link className="text-link" to="/events/my">My events</Link>
+              </>
+            )}
             {validation && (
               <p className="workspace-field-wide" role="alert">
                 {validation.message}
