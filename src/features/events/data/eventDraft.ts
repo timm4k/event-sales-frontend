@@ -1,5 +1,7 @@
 const draftKey = "tiqora.eventDraft";
 
+export type TicketDraft = { id: string; title: string; price: string; stock: string };
+
 const emptyEventDraft = {
   title: "",
   category: "",
@@ -11,7 +13,7 @@ const emptyEventDraft = {
   photo: "",
 };
 
-export type EventDraft = typeof emptyEventDraft;
+export type EventDraft = typeof emptyEventDraft & { tickets: TicketDraft[] };
 
 function storageKey(profileId?: string) {
   return profileId
@@ -24,18 +26,24 @@ export function loadEventDraft(profileId?: string): EventDraft {
     const stored: unknown = JSON.parse(
       localStorage.getItem(storageKey(profileId)) ?? "null",
     );
-    if (!stored || typeof stored !== "object") return emptyEventDraft;
+    if (!stored || typeof stored !== "object") return { ...emptyEventDraft, tickets: [] };
 
     const draft = { ...emptyEventDraft };
-    for (const key of Object.keys(draft) as (keyof EventDraft)[]) {
+    for (const key of Object.keys(draft) as (keyof typeof emptyEventDraft)[]) {
       const value = (stored as Record<string, unknown>)[key];
       if (typeof value === "string") draft[key] = value;
     }
     draft.beginAt = draft.beginAt.replace("T", " ");
     draft.endAt = draft.endAt.replace("T", " ");
-    return draft;
+    const tickets = (stored as Record<string, unknown>).tickets;
+    return {
+      ...draft,
+      tickets: Array.isArray(tickets) ? tickets.filter((row): row is TicketDraft =>
+        row && ["id", "title", "price", "stock"].every((field) => typeof row[field] === "string"),
+      ) : [],
+    };
   } catch {
-    return emptyEventDraft;
+    return { ...emptyEventDraft, tickets: [] };
   }
 }
 

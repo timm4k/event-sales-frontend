@@ -14,20 +14,20 @@ export async function authenticate(request: AuthRequest, signal: AbortSignal) {
     credentials: "same-origin",
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(request.credentials),
+    body: JSON.stringify(registering ? { ...request.credentials, clientConfirmUrl: confirmationUrl() } : request.credentials),
     signal,
   });
 
   if (!response.ok) {
     if (!registering && (response.status === 401 || response.status === 404)) {
-      throw new Error("Check your email and password, then try again.");
+      throw new Error("Check your email and password. If you just signed up, confirm your email first.");
     }
-    if (registering && [401, 409, 422].includes(response.status)) {
+    if (registering && response.status < 500) {
       const problem: { detail?: string; errors?: string[] } | null =
         await response.json().catch(() => null);
       throw new Error(
-        problem?.detail ||
-          problem?.errors?.join(" ") ||
+        problem?.errors?.join(" ") ||
+          problem?.detail ||
           (response.status === 409
             ? "This email or username is already in use."
             : fallback),
@@ -36,9 +36,10 @@ export async function authenticate(request: AuthRequest, signal: AbortSignal) {
     throw new Error(fallback);
   }
 
-  const { accessToken }: { accessToken?: string } = await response.json();
-  if (!accessToken) throw new Error(fallback);
-  return accessToken;
+  const data: { accessToken?: string; message?: string } = await response.json();
+  if (registering) return { status: "confirmation-required" as const, message: data.message };
+  if (!data.accessToken) throw new Error(fallback);
+  return { status: "authenticated" as const, accessToken: data.accessToken };
 }
 
 let pendingRefresh: Promise<string | null> | undefined;
@@ -70,4 +71,30 @@ export function refreshSession() {
     pendingRefresh = undefined;
   });
   return pendingRefresh;
+}
+
+function confirmationUrl() {
+  return new URL("/confirm-email", window.location.origin).href;
+}
+
+async function emailRequest(path: string, body: Record<string, string>, fallback: string, signal?: AbortSignal) {
+  const response = await fetch(`/api/auth/${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal,
+  });
+  if (!response.ok) {
+    const problem: { detail?: string; errors?: string[] } | null = await response.json().catch(() => null);
+    throw new Error(response.status < 500 ? problem?.errors?.join(" ") || problem?.detail || fallback : fallback);
+  }
+}
+
+export function confirmEmail(userId: string, token: string) {
+  return emailRequest("confirm-email", { userId, token }, "Unable to confirm your email. Request a new link.");
+}
+
+export function resendConfirmation(email: string, signal?: AbortSignal) {
+  return emailRequest("resend-confirmation-email", { email, clientConfirmUrl: confirmationUrl() },
+    "Unable to resend the confirmation email. Try again.", signal);
 }

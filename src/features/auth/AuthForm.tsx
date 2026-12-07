@@ -1,3 +1,4 @@
+import { ResendConfirmationForm } from "./ResendConfirmationForm";
 import { useContext, useEffect, useRef, useState, type FormEvent } from "react";
 
 import { AuthSessionContext } from "./AuthSessionContext";
@@ -62,6 +63,8 @@ export function AuthForm({
   const request = useRef<AbortController | null>(null);
   const [pending, setPending] = useState(false);
   const [authError, setAuthError] = useState("");
+  const [attemptedEmail, setAttemptedEmail] = useState("");
+  const [confirmation, setConfirmation] = useState<string | null>(null);
 
   useEffect(() => () => request.current?.abort(), []);
 
@@ -106,7 +109,8 @@ export function AuthForm({
         email: String(data.get("email") ?? "").trim(),
         password: String(data.get("password") ?? ""),
       };
-      const token = await authenticate(
+      setAttemptedEmail(credentials.email);
+      const result = await authenticate(
         register
           ? {
               mode: "register",
@@ -119,7 +123,11 @@ export function AuthForm({
         controller.signal,
       );
       if (controller.signal.aborted) return;
-      setAccessToken(token, credentials.email);
+      if (result.status === "confirmation-required") {
+        setConfirmation(credentials.email);
+        return;
+      }
+      setAccessToken(result.accessToken, credentials.email);
       onLoggedIn();
     } catch (error) {
       if (!controller.signal.aborted) {
@@ -133,6 +141,17 @@ export function AuthForm({
       request.current = null;
       if (!controller.signal.aborted) setPending(false);
     }
+  }
+
+  if (confirmation) {
+    return (
+      <div className="ticket-confirm-content">
+        <h2 id="auth-title" className="display-heading">Check your email</h2>
+        <p>Open the confirmation link sent to {confirmation}, then log in.</p>
+        <ResendConfirmationForm email={confirmation} />
+        <button type="button" className="workspace-secondary-button" onClick={() => onModeChange("login")}>Back to log in</button>
+      </div>
+    );
   }
 
   function fieldProps(field: Field) {
@@ -291,6 +310,7 @@ export function AuthForm({
           </p>
         )}
       </form>
+      {!register && <details className="auth-resend"><summary>Resend confirmation email</summary><ResendConfirmationForm key={attemptedEmail} email={attemptedEmail} /></details>}
     </div>
   );
 }

@@ -60,7 +60,7 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     response.status,
     problem?.errors?.join(" ") ||
       problem?.detail ||
-      "The request failed. Please try again.",
+      (response.status === 403 ? "Confirm your email before changing tickets or orders." : "The request failed. Please try again."),
   );
 }
 

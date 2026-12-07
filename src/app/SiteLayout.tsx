@@ -44,7 +44,7 @@ export function SiteLayout() {
       <SiteNavigation />
       <main
         className={
-          homePage ? undefined : catalogPage ? "catalog-main" : "container"
+          homePage ? "home-main" : catalogPage ? "catalog-main" : "container"
         }
         id="main-content"
         tabIndex={-1}

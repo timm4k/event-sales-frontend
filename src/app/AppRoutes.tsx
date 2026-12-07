@@ -1,3 +1,4 @@
+import { ConfirmEmailPage } from "../pages/ConfirmEmailPage";
 import { useAuthSession } from "../features/auth/useAuthSession";
 import { AllEventsLink } from "../features/events/components/AllEventsLink";
 import { Navigate, Route, Routes } from "react-router";
@@ -30,6 +31,7 @@ export function AppRoutes() {
       <Routes>
         <Route element={<SiteLayout />}>
           <Route index element={<HomePage />} />
+          <Route path="confirm-email" element={<ConfirmEmailPage />} />
           <Route path="events">
             <Route index element={<EventsPage />} />
             <Route path="new" element={<AddEventPage />} />

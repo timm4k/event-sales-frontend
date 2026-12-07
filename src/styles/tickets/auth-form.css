@@ -117,3 +117,17 @@
 .auth-status:empty {
   display: none;
 }
+
+.auth-resend {
+  margin-block-start: 0.85rem;
+}
+
+.auth-resend summary {
+  cursor: pointer;
+  color: var(--yellow);
+  text-decoration: underline;
+}
+
+.ticket-confirm-content > :is(.auth-form, .auth-submit, .workspace-secondary-button) {
+  margin-block-start: 0.85rem;
+}

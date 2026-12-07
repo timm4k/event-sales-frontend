@@ -23,7 +23,7 @@ function eventActionError(error: unknown, fallback: string) {
   if (error instanceof EventRequestError) {
     if (error.status === 401)
       return "Your session expired. Log in again to continue.";
-    if (error.status === 403) return "Only the owner can delete this event.";
+    if (error.status === 403) return "Verify your email and check that this event belongs to your account.";
     if (error.status === 404) return "This event is no longer available.";
   }
   return fallback;

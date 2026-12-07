@@ -215,3 +215,30 @@
 .workspace-draft .primary-link:hover {
   background: #ffffc8;
 }
+
+.draft-ticket-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 0.65rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+}
+
+.draft-ticket-row legend {
+  padding-inline: 0.35rem;
+  font-weight: 650;
+}
+
+@media (max-width: 48rem) {
+  .draft-ticket-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .draft-ticket-row > :nth-child(2) {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,3 +1,5 @@
+import { EventTicketDraftFields } from "../features/events/components/EventTicketDraftFields";
+import { createTicketOffer } from "../features/events/data/ordersApi";
 import { EventDatePicker } from "../features/events/components/EventDatePicker";
 import {
   useContext,
@@ -16,6 +18,7 @@ import { CatalogSubpage } from "../features/events/components/CatalogSubpage";
 import {
   loadEventDraft,
   saveEventDraft,
+  type EventDraft,
 } from "../features/events/data/eventDraft";
 import { kyivMinute } from "../features/events/data/eventDates";
 import { validateEventDraft } from "../features/events/data/validateEventDraft";
@@ -106,7 +109,7 @@ function OwnedEventEditor({
   );
 }
 
-function eventDraft(event: Event) {
+function eventDraft(event: Event): EventDraft {
   const localTime = (date: string) =>
     kyivMinute(new Date(date)).replace("T", " ");
   return {
@@ -118,6 +121,7 @@ function eventDraft(event: Event) {
     beginAt: localTime(event.beginAt),
     endAt: event.endAt ? localTime(event.endAt) : "",
     photo: event.image?.lg ?? event.imageUrl ?? "",
+    tickets: [],
   };
 }
 
@@ -147,7 +151,7 @@ function EventDraftEditor({
   const publishInProgress = useRef(false);
   const [publishedId, setPublishedId] = useState<string | null>(null);
 
-  function updateDraft(field: keyof typeof draft, value: string) {
+  function updateDraft(field: Exclude<keyof EventDraft, "tickets">, value: string) {
     setDraft((current) => ({ ...current, [field]: value }));
     setNotice(null);
     setValidation(null);
@@ -221,6 +225,23 @@ function EventDraftEditor({
     }
 
     if (publishing) {
+      if (!existing) {
+        for (const [index, ticket] of next.tickets.entries()) {
+          const title = ticket.title.trim();
+          const price = Number(ticket.price);
+          const stock = Number(ticket.stock);
+          const field = !title || title.length > 80 ? "title"
+            : !/^\d+(\.\d{1,2})?$/.test(ticket.price) || !Number.isFinite(price) ? "price"
+            : !Number.isInteger(stock) || stock < 1 || stock > 2147483647 ? "stock"
+            : null;
+          if (field) {
+            setValidation({ fields: [], message: `Check the ${field} for ticket type ${index + 1}.` });
+            const input = form.elements.namedItem(`ticket-${ticket.id}-${field}`);
+            if (input instanceof HTMLElement) input.focus();
+            return;
+          }
+        }
+      }
       setNotice(null);
       if (!accessToken) {
         setSearchParams(authSearchParams(searchParams, "login"), {
@@ -289,6 +310,13 @@ function EventDraftEditor({
           .map((name) => name.trim())
           .filter(Boolean);
         const missing: string[] = [];
+        for (const ticket of next.tickets) {
+          try {
+            await createTicketOffer(id, Number(ticket.price), Number(ticket.stock), accessToken, ticket.title.trim());
+          } catch {
+            missing.push(`ticket “${ticket.title.trim()}”`);
+          }
+        }
         if (organizers.length) {
           try {
             await updateEventOrganizers(id, organizers, accessToken);
@@ -449,6 +477,14 @@ function EventDraftEditor({
               </small>
             </div>
           </section>
+          {!existing && (
+            <EventTicketDraftFields tickets={draft.tickets} disabled={publishing || Boolean(publishedId)}
+              onChange={(tickets) => {
+                setDraft((current) => ({ ...current, tickets }));
+                setNotice(null);
+                setValidation(null);
+              }} />
+          )}
           <section
             className="draft-fields"
             aria-labelledby="draft-listing-title"

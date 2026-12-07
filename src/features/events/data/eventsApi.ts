@@ -10,7 +10,7 @@ type EventPage = PagedItems<Event>;
 export class EventRequestError extends Error {
   constructor(
     readonly status: number,
-    message = `Events API returned ${status}`,
+    message = status === 403 ? "Verify your email and check that you have permission for this action." : `Events API returned ${status}`,
   ) {
     super(message);
   }
@@ -99,7 +99,9 @@ export async function createEvent(
     const message =
       response.status === 401
         ? "Your session expired. Log in again to publish."
-        : Array.isArray(problem?.errors) && problem.errors.length
+        : response.status === 403
+          ? "Confirm your email before publishing an event."
+          : Array.isArray(problem?.errors) && problem.errors.length
           ? problem.errors.join(" ")
           : "Unable to publish this event. Please try again.";
     throw new EventRequestError(response.status, message);
@@ -212,7 +214,7 @@ export async function updateEvent(
     throw new EventRequestError(
       response.status,
       response.status === 403
-        ? "Only the event owner can edit it."
+        ? "Verify your email and check that this event belongs to your account."
         : problem?.errors?.join(" ") ||
             problem?.detail ||
             "Unable to save the event.",
