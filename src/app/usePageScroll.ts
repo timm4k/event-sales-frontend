@@ -2,6 +2,16 @@ import { useLayoutEffect, useRef } from "react";
 
 const scrollKey = "tiqora.reloadScroll";
 
+export function scrollToTop() {
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  window.scrollTo({
+    top: 0,
+    behavior: reduceMotion ? "instant" : "smooth",
+  });
+}
+
 export function usePageScroll(pathname: string) {
   const previousPath = useRef(pathname);
 

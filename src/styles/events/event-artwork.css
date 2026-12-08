@@ -1,9 +1,6 @@
 .event-artwork {
   --poster-start: #e48dff;
   --poster-end: #5133c0;
-}
-
-.event-artwork {
   position: absolute;
   inset: 0;
   overflow: hidden;

@@ -42,13 +42,11 @@ export function HomePage() {
           Loading…
         </p>
       ) : (
-        <div className="container empty-state" role="status">
-          <p>
-            {failed
-              ? "Unable to load upcoming events."
-              : "No upcoming events yet."}
-          </p>
-        </div>
+        <p className="lineup-loading" role="status">
+          {failed
+            ? "Unable to load upcoming events."
+            : "No upcoming events yet."}
+        </p>
       )}
       <CatalogJump />
     </section>

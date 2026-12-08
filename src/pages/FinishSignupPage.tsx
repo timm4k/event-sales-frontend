@@ -4,9 +4,10 @@ import { apiErrorMessage } from "../api/apiResponse";
 import { TicketDialog } from "../components/controls/TicketDialog";
 import { completeSignup, verifySignup } from "../features/auth/authApi";
 import {
-  passwordHint,
-  registrationPasswordError,
-} from "../features/auth/registrationPassword";
+  PasswordInput,
+  PasswordRequirements,
+} from "../features/auth/PasswordControls";
+import { registrationPasswordError } from "../features/auth/registrationPassword";
 
 export function FinishSignupPage() {
   const [params] = useSearchParams();
@@ -19,6 +20,7 @@ function FinishSignup({ token }: { token: string }) {
   const [verified, setVerified] = useState(false);
   const [linkError, setLinkError] = useState("");
   const [error, setError] = useState("");
+  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const submission = useRef<AbortController | null>(null);
 
@@ -143,23 +145,24 @@ function FinishSignup({ token }: { token: string }) {
               </label>
               <label className="auth-field">
                 Password
-                <input
+                <PasswordInput
                   name="password"
-                  type="password"
                   autoComplete="new-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
                   required
                   disabled={busy}
                   aria-describedby="finish-password-hint"
                 />
-                <small id="finish-password-hint" className="auth-hint">
-                  {passwordHint}
-                </small>
+                <PasswordRequirements
+                  id="finish-password-hint"
+                  password={password}
+                />
               </label>
               <label className="auth-field">
                 Confirm password
-                <input
+                <PasswordInput
                   name="confirmPassword"
-                  type="password"
                   autoComplete="new-password"
                   required
                   disabled={busy}

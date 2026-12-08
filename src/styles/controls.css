@@ -46,3 +46,12 @@
   font: inherit;
   cursor: pointer;
 }
+
+:is(.themed-select, .dock-more, .event-date-picker) > summary {
+  list-style: none;
+}
+
+:is(.themed-select, .dock-more, .event-date-picker)
+  > summary::-webkit-details-marker {
+  display: none;
+}

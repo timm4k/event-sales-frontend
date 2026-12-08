@@ -22,10 +22,15 @@ import { useEventFavorites } from "../features/events/data/useEventFavorites";
 
 import { TicketFilter } from "../features/events/components/TicketFilter";
 import { useTicketFilter } from "../features/events/data/useTicketFilter";
+import {
+  CatalogPagination,
+  usePagination,
+} from "../features/events/components/CatalogPagination";
+
+const eventsPerPage = 12;
 
 type CatalogRequest =
-  | { status: "loading" | "failed" }
-  | { status: "ready"; items: Event[] };
+  { status: "loading" | "failed" } | { status: "ready"; items: Event[] };
 
 export function EventsPage({ expiredOnly = false }: { expiredOnly?: boolean }) {
   const [searchParams] = useSearchParams();
@@ -91,6 +96,8 @@ export function EventsPage({ expiredOnly = false }: { expiredOnly?: boolean }) {
     (event) =>
       matchesCatalogEvent(event, filters) && ticketFilter.matches(event),
   );
+  const pagination = usePagination(matchingEvents.length, eventsPerPage);
+  const visibleEvents = matchingEvents.slice(pagination.start, pagination.end);
 
   const title = expiredOnly
     ? "Expired events"
@@ -167,17 +174,24 @@ export function EventsPage({ expiredOnly = false }: { expiredOnly?: boolean }) {
       )}
       {showResults &&
         (matchingEvents.length > 0 ? (
-          <div className="event-grid">
-            {matchingEvents.map((event) => (
-              <EventCard
-                key={event.id}
-                event={event}
-                expired={eventExpiry(event) <= now}
-                favorite={favorites.includes(event.id)}
-                onFavorite={() => toggleFavorite(event.id)}
-              />
-            ))}
-          </div>
+          <>
+            <div className="event-grid">
+              {visibleEvents.map((event) => (
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  expired={eventExpiry(event) <= now}
+                  favorite={favorites.includes(event.id)}
+                  onFavorite={() => toggleFavorite(event.id)}
+                />
+              ))}
+            </div>
+            <CatalogPagination
+              page={pagination.page}
+              totalPages={pagination.totalPages}
+              onPageChange={pagination.setPage}
+            />
+          </>
         ) : (
           <CatalogEmptyState
             title={emptyMessage}

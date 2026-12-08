@@ -8,6 +8,12 @@ import {
 import { TicketFilter } from "../features/events/components/TicketFilter";
 import { useTicketFilter } from "../features/events/data/useTicketFilter";
 import { TicketOfferForm } from "../features/events/components/TicketOfferForm";
+import {
+  CatalogPagination,
+  usePagination,
+} from "../features/events/components/CatalogPagination";
+
+const eventsPerPage = 12;
 import { eventExpiry, eventPath } from "../features/events/data/events";
 import { useContext, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
@@ -141,6 +147,8 @@ function OwnedEvents({
     (event) =>
       matchesCatalogEvent(event, filters) && ticketFilter.matches(event),
   );
+  const pagination = usePagination(matching?.length ?? 0, eventsPerPage);
+  const visibleEvents = matching?.slice(pagination.start, pagination.end);
 
   return (
     <>
@@ -157,28 +165,41 @@ function OwnedEvents({
         <p role="status">Checking ticket availability…</p>
       ) : items.length > 0 && ticketFilter.value && ticketFilter.failed ? (
         <p role="alert">Unable to check ticket availability.</p>
-      ) : matching?.length ? (
-        <div className="event-grid">
-          {matching.map((event) => (
-            <div className="owned-event" key={event.id}>
-              <EventCard event={event} />
-              <Link className="primary-link" to={eventPath(event.id) + "/edit"}>
-                Edit event
-              </Link>
-              <button
-                className="event-delete-button"
-                type="button"
-                aria-label={`Delete ${event.title}`}
-                onClick={() => askToDelete(event)}
-              >
-                Delete event
-              </button>
-              {eventExpiry(event) > Date.now() && (
-                <TicketOfferForm eventId={event.id} accessToken={accessToken} />
-              )}
-            </div>
-          ))}
-        </div>
+      ) : visibleEvents?.length ? (
+        <>
+          <div className="event-grid">
+            {visibleEvents.map((event) => (
+              <div className="owned-event" key={event.id}>
+                <EventCard event={event} />
+                <Link
+                  className="primary-link"
+                  to={eventPath(event.id) + "/edit"}
+                >
+                  Edit event
+                </Link>
+                <button
+                  className="event-delete-button"
+                  type="button"
+                  aria-label={`Delete ${event.title}`}
+                  onClick={() => askToDelete(event)}
+                >
+                  Delete event
+                </button>
+                {eventExpiry(event) > Date.now() && (
+                  <TicketOfferForm
+                    eventId={event.id}
+                    accessToken={accessToken}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+          <CatalogPagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            onPageChange={pagination.setPage}
+          />
+        </>
       ) : (
         <div className="workspace-panel workspace-ticket-content">
           <h2 className="display-heading">

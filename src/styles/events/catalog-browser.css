@@ -98,3 +98,50 @@
     max-width: 8.25rem;
   }
 }
+
+.catalog-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-block-start: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.catalog-page-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.catalog-page-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+}
+
+.catalog-page-button[aria-current="page"] {
+  border-color: var(--yellow);
+  background: var(--yellow);
+  color: var(--action-ink);
+  font-weight: 700;
+}
+
+.catalog-page-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.catalog-page-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  color: var(--on-scene-muted);
+  font-weight: 700;
+}

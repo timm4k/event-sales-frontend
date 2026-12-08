@@ -20,12 +20,10 @@ import { SiteNavigation } from "../components/navigation/SiteNavigation";
 export function SiteLayout() {
   const { pathname, search, hash, state } = useLocation();
   const navigate = useNavigate();
-  const accountCreated = state?.accountCreated === true;
-  const showEmailSuccess =
-    pathname === "/events" &&
-    (accountCreated || state?.confirmedEmail === true);
+  const showAccountCreated =
+    pathname === "/events" && state?.accountCreated === true;
 
-  function closeEmailSuccess() {
+  function closeAccountCreated() {
     navigate({ pathname, search, hash }, { replace: true });
   }
   const route = pathname.replace(/\/$/, "");
@@ -68,27 +66,23 @@ export function SiteLayout() {
         <Outlet />
       </main>
       {showBackToTop && <BackToTop />}
-      {showEmailSuccess ? (
+      {showAccountCreated ? (
         <TicketDialog
           compact
           titleId="email-success-title"
-          onClose={closeEmailSuccess}
+          onClose={closeAccountCreated}
           focusTarget="#browse-confirmed-events"
         >
           <div className="ticket-confirm-content">
             <h2 id="email-success-title" className="display-heading">
-              {accountCreated ? "Account created" : "Email confirmed"}
+              Account created
             </h2>
-            <p>
-              {accountCreated
-                ? "Your email is verified. You can now log in."
-                : "Your email has been verified successfully."}
-            </p>
+            <p>Your email is verified. You can now log in.</p>
             <button
               id="browse-confirmed-events"
               type="button"
               className="primary-link auth-submit"
-              onClick={closeEmailSuccess}
+              onClick={closeAccountCreated}
             >
               Browse events
             </button>

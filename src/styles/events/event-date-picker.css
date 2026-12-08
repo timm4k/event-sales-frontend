@@ -17,25 +17,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  list-style: none;
   min-height: 44px;
   padding: 0.65rem 0.8rem;
   cursor: pointer;
-}
-
-.event-date-picker > summary::-webkit-details-marker {
-  display: none;
 }
 
 .event-date-picker > summary::after {
   flex-shrink: 0;
   color: var(--accent);
   content: var(--select-arrow);
-}
-
-.event-date-picker > summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
 }
 
 .event-date-panel {

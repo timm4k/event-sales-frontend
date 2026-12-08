@@ -1,56 +1,29 @@
 import { apiHeaders, ensureApiSuccess } from "../../api/apiResponse";
-import { accountId } from "./accountClaims";
-import {
-  rememberPendingEmail,
-  requiresEmailConfirmation,
-} from "./pendingEmailConfirmation";
+import { emailVerificationClaim } from "./accountClaims";
 
 type Credentials = { email: string; password: string };
 
-type AuthRequest =
-  | { mode: "login"; credentials: Credentials }
-  | { mode: "register"; credentials: Credentials & { username: string } };
-
-export async function authenticate(request: AuthRequest, signal: AbortSignal) {
-  const registering = request.mode === "register";
-  const fallback = registering
-    ? "Unable to create an account. Please try again."
-    : "Unable to log in. Please try again.";
-
-  const response = await fetch(`/api/auth/${request.mode}`, {
-    credentials: registering ? "omit" : "same-origin",
+export async function logIn(credentials: Credentials, signal: AbortSignal) {
+  const fallback = "Unable to log in. Please try again.";
+  const response = await fetch("/api/auth/login", {
+    credentials: "same-origin",
     method: "POST",
     headers: apiHeaders(undefined, true),
-    body: JSON.stringify(
-      registering
-        ? { ...request.credentials, clientConfirmUrl: confirmationUrl() }
-        : request.credentials,
-    ),
+    body: JSON.stringify(credentials),
     signal,
   });
 
-  const invalidLogin =
-    "Check your email and password. If you just signed up, confirm your email first.";
-  await ensureApiSuccess(
-    response,
-    fallback,
-    registering
-      ? { 409: "This email or username is already in use." }
-      : { 401: invalidLogin, 404: invalidLogin },
-  );
+  await ensureApiSuccess(response, fallback, {
+    401: "Check your email and password.",
+    404: "No account found with this email. Please sign up.",
+  });
 
-  const data: { accessToken?: string; userId?: string; message?: string } =
-    await response.json();
-  if (registering) {
-    const userId =
-      data.userId || (data.accessToken ? accountId(data.accessToken) : "");
-    rememberPendingEmail(userId);
-    return { status: "confirmation-required" as const };
-  }
+  const data: { accessToken?: string } = await response.json();
   if (!data.accessToken) throw new Error(fallback);
-  if (requiresEmailConfirmation(data.accessToken))
+  if (emailVerificationClaim(data.accessToken) === false) {
     throw new Error("Confirm your email before logging in.");
-  return { status: "authenticated" as const, accessToken: data.accessToken };
+  }
+  return data.accessToken;
 }
 
 let pendingRefresh: Promise<string | null> | undefined;
@@ -68,7 +41,7 @@ export function refreshSession() {
     if (!response.ok) throw new Error("Unable to restore the session.");
     const { accessToken }: { accessToken?: string } = await response.json();
     if (!accessToken) throw new Error("The server did not return a session.");
-    return requiresEmailConfirmation(accessToken) ? null : accessToken;
+    return emailVerificationClaim(accessToken) === false ? null : accessToken;
   }
 
   //refresh cookie is single-use
@@ -84,11 +57,7 @@ export function refreshSession() {
   return pendingRefresh;
 }
 
-function confirmationUrl() {
-  return new URL("/confirm-email", window.location.origin).href;
-}
-
-async function emailRequest(
+async function signupRequest(
   path: string,
   body: Record<string, string>,
   fallback: string,
@@ -103,29 +72,10 @@ async function emailRequest(
   await ensureApiSuccess(response, fallback);
 }
 
-export function confirmEmail(userId: string, token: string) {
-  return emailRequest(
-    "confirm-email",
-    { userId, token },
-    "Unable to confirm your email. Request a new link.",
-  );
-}
-
-export function resendConfirmation(email: string, signal?: AbortSignal) {
-  return emailRequest(
-    "resend-confirmation-email",
-    { email, clientConfirmUrl: confirmationUrl() },
-    "Unable to resend the confirmation email. Try again.",
-    signal,
-  );
-}
-
-export const emailFirstSignup =
-  import.meta.env.VITE_EMAIL_FIRST_SIGNUP === "true";
 export const finishSignupPath = "/finish-signup";
 
 export function startSignup(email: string, signal: AbortSignal) {
-  return emailRequest(
+  return signupRequest(
     "signup/start",
     {
       email,
@@ -137,7 +87,7 @@ export function startSignup(email: string, signal: AbortSignal) {
 }
 
 export function verifySignup(token: string, signal: AbortSignal) {
-  return emailRequest(
+  return signupRequest(
     "signup/verify",
     { token },
     "This signup link could not be verified.",
@@ -151,7 +101,7 @@ export function completeSignup(
   password: string,
   signal: AbortSignal,
 ) {
-  return emailRequest(
+  return signupRequest(
     "signup/complete",
     { token, username, password },
     "Unable to finish signing up. Please try again.",

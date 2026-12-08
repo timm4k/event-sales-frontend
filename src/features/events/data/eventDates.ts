@@ -17,6 +17,16 @@ export function formatEventDate(beginAt: string) {
   return `${eventDate.format(date)} · ${eventTime.format(date)}`;
 }
 
+const orderDate = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: eventTimeZone,
+});
+
+export function formatOrderDate(value: string) {
+  return orderDate.format(new Date(value));
+}
+
 const kyivDateTime = new Intl.DateTimeFormat("sv-SE", {
   timeZone: eventTimeZone,
   dateStyle: "short",

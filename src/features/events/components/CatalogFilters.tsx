@@ -13,6 +13,7 @@ export function useFilterParams() {
       const next = new URLSearchParams(params);
       if (value) next.set(name, value);
       else next.delete(name);
+      next.delete("page");
       setParams(next, { replace });
     },
   };
@@ -29,10 +30,21 @@ export const matchesSearch = (
 
 export function matchesCatalogEvent(
   event: Event,
-  { query, category }: Pick<ReturnType<typeof useFilterParams>, "query" | "category">,
+  {
+    query,
+    category,
+  }: Pick<ReturnType<typeof useFilterParams>, "query" | "category">,
 ) {
-  return (!category || event.category === category) &&
-    matchesSearch(query, event.title, event.location, event.description, event.category);
+  return (
+    (!category || event.category === category) &&
+    matchesSearch(
+      query,
+      event.title,
+      event.location,
+      event.description,
+      event.category,
+    )
+  );
 }
 
 export function CatalogFilters({

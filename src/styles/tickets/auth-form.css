@@ -86,17 +86,9 @@
   border: 2px solid #b72f5d;
 }
 
-.auth-error,
-.auth-hint {
-  font-size: 0.875rem;
-}
-
 .auth-error {
+  font-size: 0.875rem;
   color: var(--auth-error);
-}
-
-.auth-hint {
-  color: #f5e3ff;
 }
 
 .auth-submit {
@@ -109,16 +101,36 @@
   cursor: pointer;
 }
 
-.auth-resend {
+.ticket-confirm-content
+  > :is(.auth-form, .auth-submit, .workspace-secondary-button) {
   margin-block-start: 0.85rem;
 }
 
-.auth-resend summary {
-  cursor: pointer;
+.password-rules {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.password-rules li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: rgb(245 227 255 / 72%);
+  transition: color 160ms ease;
+}
+
+.password-rules li[data-met] {
   color: var(--yellow);
-  text-decoration: underline;
+  font-weight: 600;
 }
 
-.ticket-confirm-content > :is(.auth-form, .auth-submit, .workspace-secondary-button) {
-  margin-block-start: 0.85rem;
+.password-rule-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1rem;
+  font-weight: 700;
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { scrollToTop } from "../../app/usePageScroll";
 
 export function BackToTop() {
   const [visible, setVisible] = useState(false);
@@ -21,15 +22,7 @@ export function BackToTop() {
       type="button"
       aria-label="Back to top"
       title="Back to top"
-      onClick={() => {
-        const reduceMotion = window.matchMedia(
-          "(prefers-reduced-motion: reduce)",
-        ).matches;
-        window.scrollTo({
-          top: 0,
-          behavior: reduceMotion ? "instant" : "smooth",
-        });
-      }}
+      onClick={scrollToTop}
     >
       <span aria-hidden="true">↑</span>
     </button>

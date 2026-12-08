@@ -6,14 +6,19 @@ import { ThemeToggle } from "./ThemeToggle";
 import { Wordmark } from "./Wordmark";
 
 function NavigationLinks() {
-  const { accessToken, restoring, setAccessToken } = useContext(AuthSessionContext);
+  const { accessToken, restoring, setAccessToken } =
+    useContext(AuthSessionContext);
   const [params] = useSearchParams();
 
   return (
     <nav aria-label="Main navigation">
       <NavLink to="/events">Events</NavLink>
       {restoring ? null : accessToken ? (
-        <button className="theme-toggle" type="button" onClick={() => setAccessToken(null)}>
+        <button
+          className="theme-toggle"
+          type="button"
+          onClick={() => setAccessToken(null)}
+        >
           Log out
         </button>
       ) : (

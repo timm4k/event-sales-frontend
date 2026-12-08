@@ -1,4 +1,3 @@
-import { emailFirstSignup } from "./authApi";
 import { StartSignupForm } from "./StartSignupForm";
 import { TicketDialog } from "../../components/controls/TicketDialog";
 import { AuthForm } from "./AuthForm";
@@ -11,20 +10,13 @@ type AuthDialogProps = {
 };
 
 export function AuthDialog({ mode, onModeChange, onClose }: AuthDialogProps) {
-  const startSignup = mode === "register" && emailFirstSignup;
   return (
-    <TicketDialog
-      titleId="auth-title"
-      onClose={onClose}
-      focusTarget={mode === "register" && !startSignup ? "#username" : "#email"}
-    >
-      {startSignup ? (
+    <TicketDialog titleId="auth-title" onClose={onClose} focusTarget="#email">
+      {mode === "register" ? (
         <StartSignupForm onLogIn={() => onModeChange("login")} />
       ) : (
         <AuthForm
-          key={mode}
-          mode={mode}
-          onModeChange={onModeChange}
+          onSignUp={() => onModeChange("register")}
           onLoggedIn={onClose}
         />
       )}

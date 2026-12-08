@@ -48,6 +48,7 @@
     min-height: 44px;
     padding: 0.45rem 0.7rem;
     border-radius: 0.55rem;
+    font-weight: 400;
   }
 
   .catalog-category option:is(:checked, :focus-visible, :hover) {

@@ -108,7 +108,9 @@
   writing-mode: vertical-rl;
   color: #f2d7ff;
   font-size: clamp(1.15rem, 4.5vw, 2.55rem);
-  text-shadow: 1px 2px #62348a, 2px 3px #45245d;
+  text-shadow:
+    1px 2px #62348a,
+    2px 3px #45245d;
 }
 
 .auth-barcode {
@@ -165,7 +167,7 @@
   min-width: 0;
 }
 
-.ticket-confirm-content h2 {
+.ticket-confirm-content :is(h1, h2) {
   font-size: clamp(1.8rem, 5vw, 3rem);
 }
 

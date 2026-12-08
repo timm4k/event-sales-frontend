@@ -85,8 +85,8 @@ export function StartSignupForm({ onLogIn }: { onLogIn: () => void }) {
         </button>
         {sent && (
           <p role="status">
-            If this address can be used to sign up, check your inbox for a
-            confirmation link.
+            Check your inbox for a confirmation link. If you don’t see it, check
+            your spam folder.
           </p>
         )}
         {error && (

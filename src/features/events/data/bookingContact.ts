@@ -1,4 +1,4 @@
-type BookingContact = {
+export type BookingContact = {
   firstName: string;
   lastName: string;
   phone: string;

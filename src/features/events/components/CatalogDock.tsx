@@ -16,6 +16,7 @@ export function CatalogDock() {
   const [searchParams] = useSearchParams();
   const favoritesOnly = isCatalog && searchParams.has("favorites");
   const nextSearch = new URLSearchParams(isCatalog ? searchParams : undefined);
+  nextSearch.delete("page");
 
   if (favoritesOnly) nextSearch.delete("favorites");
   else nextSearch.set("favorites", "1");

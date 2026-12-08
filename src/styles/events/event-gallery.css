@@ -29,10 +29,6 @@
   text-align: center;
 }
 
-.lineup-section > .empty-state {
-  margin-block: 1.5rem;
-}
-
 .event-arc {
   container-type: inline-size;
   width: min(calc(100% - 1.5rem), 109rem);

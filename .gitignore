@@ -22,11 +22,8 @@ coverage/
 Thumbs.db
 /.21st/
 
-/.codex/
 /.vscode/
 /.idea/
 /test-results/
 /playwright-report/
 
-/public/fonts/playball-OFL.txt
-/public/fonts/lobster-OFL.txt

@@ -1,6 +1,5 @@
 import { FinishSignupPage } from "../pages/FinishSignupPage";
 import { finishSignupPath } from "../features/auth/authApi";
-import { ConfirmEmailPage } from "../pages/ConfirmEmailPage";
 import { useAuthSession } from "../features/auth/useAuthSession";
 import { AllEventsLink } from "../features/events/components/AllEventsLink";
 import { Navigate, Route, Routes } from "react-router";
@@ -10,7 +9,8 @@ import { HomePage } from "../pages/HomePage";
 import { EventsPage } from "../pages/EventsPage";
 import { EventDetailsPage } from "../pages/EventDetailsPage";
 
-import { AddEventPage, EditEventPage } from "../pages/AddEventPage";
+import { AddEventPage } from "../pages/AddEventPage";
+import { EditEventPage } from "../pages/EditEventPage";
 import { MyTicketsPage } from "../pages/MyTicketsPage";
 import { MyEventsPage } from "../pages/MyEventsPage";
 import { ProfilePage } from "../pages/ProfilePage";
@@ -34,7 +34,6 @@ export function AppRoutes() {
         <Route element={<SiteLayout />}>
           <Route index element={<HomePage />} />
           <Route path={finishSignupPath} element={<FinishSignupPage />} />
-          <Route path="confirm-email" element={<ConfirmEmailPage />} />
           <Route path="events">
             <Route index element={<EventsPage />} />
             <Route path="new" element={<AddEventPage />} />
@@ -45,10 +44,6 @@ export function AppRoutes() {
           </Route>
           <Route path="my-tickets" element={<MyTicketsPage />} />
           <Route path="profile" element={<ProfilePage />} />
-          <Route
-            path="settings"
-            element={<Navigate to="/events/expired" replace />}
-          />
           <Route
             path="login"
             element={<Navigate to="/?auth=login" replace />}

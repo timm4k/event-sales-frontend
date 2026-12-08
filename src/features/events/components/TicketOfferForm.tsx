@@ -1,4 +1,9 @@
-import { ticketFieldNames, ticketFields, validateTicketOffer, type TicketField } from "../data/validateTicketOffer";
+import {
+  ticketFieldNames,
+  ticketFields,
+  validateTicketOffer,
+  type TicketField,
+} from "../data/validateTicketOffer";
 import { apiErrorMessage } from "../../../api/apiResponse";
 import { useRef, useState, type FormEvent } from "react";
 import { createTicketOffer } from "../data/ordersApi";

@@ -1,4 +1,4 @@
-import { maxEmailLength, validateEmail } from "../../auth/validateEmail";
+import { maxEmailLength } from "../../auth/validateEmail";
 import type { useTicketOffers } from "../data/useTicketOffers";
 import { apiErrorMessage } from "../../../api/apiResponse";
 import { ThemedSelect } from "../../../components/controls/ThemedSelect";
@@ -7,10 +7,8 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { AuthSessionContext } from "../../auth/AuthSessionContext";
 import { authSearchParams } from "../../auth/authLocation";
 import { saveBookingContact } from "../data/bookingContact";
-import {
-  createOrder,
-  formatOrderPrice,
-} from "../data/ordersApi";
+import { createOrder, formatOrderPrice } from "../data/ordersApi";
+import { validateBookingOrder } from "../data/validateBookingOrder";
 
 export function EventTicketOrder({
   offers,
@@ -39,41 +37,11 @@ export function EventTicketOrder({
     }
 
     const form = event.currentTarget;
-    function reject(field: string, message: string) {
-      setError(message);
-      const input = form.elements.namedItem(field);
+    const result = validateBookingOrder(form, quantity, selected.stock);
+    if (!result.booking) {
+      setError(result.message);
+      const input = form.elements.namedItem(result.field);
       if (input instanceof HTMLInputElement) input.focus();
-    }
-
-    const count = Number(quantity);
-    if (!Number.isSafeInteger(count) || count < 1 || count > selected.stock) {
-      reject("quantity", `Choose a quantity between 1 and ${selected.stock}.`);
-      return;
-    }
-    const data = new FormData(form);
-    const firstName = String(data.get("firstName") ?? "").trim();
-    const lastName = String(data.get("lastName") ?? "").trim();
-    const phone = String(data.get("phone") ?? "").trim();
-    const namePattern = /^[\p{L}\p{M}]+(?:[ .’'ʼ-][\p{L}\p{M}]+)*$/u;
-    if (!namePattern.test(firstName) || firstName.length > 80) {
-      reject("firstName", "Enter a valid first name.");
-      return;
-    }
-    if (!namePattern.test(lastName) || lastName.length > 80) {
-      reject("lastName", "Enter a valid last name.");
-      return;
-    }
-    if (
-      !/^\+?[\d(). -]+$/.test(phone) ||
-      !/^\d{7,15}$/.test(phone.replace(/\D/g, ""))
-    ) {
-      reject("phone", "Enter a valid phone number with 7 to 15 digits.");
-      return;
-    }
-    const emailInput = form.elements.namedItem("email") as HTMLInputElement;
-    const emailError = validateEmail(emailInput);
-    if (emailError) {
-      reject("email", emailError);
       return;
     }
 
@@ -81,13 +49,12 @@ export function EventTicketOrder({
     setReserving(true);
     setError("");
     try {
-      const order = await createOrder(selected.id, count, accessToken);
-      saveBookingContact(order.id, {
-        firstName,
-        lastName,
-        phone,
-        email: emailInput.value.trim(),
-      });
+      const order = await createOrder(
+        selected.id,
+        result.booking.count,
+        accessToken,
+      );
+      saveBookingContact(order.id, result.booking.contact);
       navigate("/my-tickets");
     } catch (failure) {
       setError(

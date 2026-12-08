@@ -17,12 +17,8 @@
   box-shadow: var(--raised-shadow);
   color: var(--raised-ink);
   font-weight: 700;
-  list-style: none;
+  overflow-wrap: anywhere;
   cursor: pointer;
-}
-
-.themed-select summary::-webkit-details-marker {
-  display: none;
 }
 
 .themed-select summary::after {
@@ -79,10 +75,6 @@
   background: var(--lavender);
 }
 
-.themed-select summary {
-  overflow-wrap: anywhere;
-}
-
 .themed-select-field {
   display: grid;
   gap: 0.35rem;
@@ -100,11 +92,6 @@
   height: 1px;
   clip-path: inset(50%);
   overflow: hidden;
-}
-
-.themed-select summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 
 .themed-select summary[aria-disabled="true"],
